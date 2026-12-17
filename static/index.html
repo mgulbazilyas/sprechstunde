@@ -27,7 +27,14 @@
         <button data-mode="chat">💬 Chat</button>
         <button data-mode="conversation">🎙️ Gespräch</button>
       </div>
-      <button id="voiceToggle" title="Antworten vorlesen">🔈 Vorlesen</button>
+      <button id="voiceToggle" title="Antworten automatisch vorlesen">🔈 Vorlesen</button>
+      <select id="rate" title="Sprechtempo">
+        <option value="1">Tempo 1×</option>
+        <option value="0.9">Tempo 0.9×</option>
+        <option value="0.8">Tempo 0.8×</option>
+        <option value="0.7">Tempo 0.7×</option>
+        <option value="0.6">Tempo 0.6×</option>
+      </select>
     </header>
 
     <section id="messages" aria-live="polite"></section>
@@ -54,6 +61,8 @@
       </div>
     </footer>
   </main>
+
+  <button id="selPlay" hidden title="Markierten Text vorlesen">▶ Vorlesen</button>
 
   <dialog id="lessons">
     <form method="dialog" class="dialog-head">

@@ -73,10 +73,24 @@ function renderMessage(m) {
   return d;
 }
 
-function addSayButton(d, getText) {
-  const b = el("button", "say", "🔊");
-  b.title = "Vorlesen";
-  b.onclick = () => { stopSpeaking(); speakText(getText(), true); };
+/** Visible text of a reply, without [English notes], tables, code or buttons: what should be read aloud. */
+function readableText(node) {
+  const c = node.cloneNode(true);
+  c.querySelectorAll(".note, table, pre, code, button").forEach((x) => x.remove());
+  c.querySelectorAll("p, li, h1, h2, h3, h4, blockquote, br").forEach((x) => x.after("\n"));
+  return c.textContent;
+}
+
+function addSayButton(d) {
+  const b = el("button", "say", "▶ Vorlesen");
+  b.title = "Diese Nachricht vorlesen";
+  const reset = () => { b.textContent = "▶ Vorlesen"; b.classList.remove("on"); };
+  b.onclick = () => {
+    if (b.classList.contains("on")) return stopSpeaking();
+    speakAll(readableText(d), reset);
+    b.textContent = "⏹ Stopp";
+    b.classList.add("on");
+  };
   d.append(b);
 }
 
@@ -242,7 +256,7 @@ function setBusy(b) {
 const voiceOn = () => !!prefs.voice[state.current?.mode ?? "chat"];
 
 /** What is read aloud: no [English notes], no markers or markdown. */
-const speakable = (t) => t.replace(/\[[^\]]*\]/g, " ").replace(/\p{Extended_Pictographic}|️|[·*#_`>|]/gu, " ").replace(/\s+/g, " ").trim();
+const speakable = (t) => t.replace(/^\s*\|.*$/gm, " ").replace(/\[[^\]]*\]/g, " ").replace(/\p{Extended_Pictographic}|️|[·*#_`>|]/gu, " ").replace(/\s+/g, " ").trim();
 
 /** Cut finished sentences (outside [brackets]) from `text` starting at `from`; returns the new offset. */
 function queueSentences(text, from, final) {
@@ -260,20 +274,40 @@ function queueSentences(text, from, final) {
   return start;
 }
 
-const audioQueue = []; // promises of {url}
-let playing = false, currentAudio = null, speakGen = 0;
+const audioQueue = []; // promises of blob URLs, in speaking order
+let playing = false, currentAudio = null, speakGen = 0, speakAbort = new AbortController(), onSpeakEnd = null;
+
+/** phonon:de only speaks at speed 1, so slower speech = slower playback (pitch kept) + a pause between sentences. */
+const rate = () => Number(prefs.rate || 1);
 
 function speakText(text) {
   const t = speakable(text);
   if (!t || !/[a-zA-ZäöüÄÖÜß]/.test(t)) return;
   const gen = speakGen;
   audioQueue.push(
-    fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: t }) })
+    fetch("/api/tts", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: t }), signal: speakAbort.signal,
+    })
       .then((r) => (r.ok ? r.blob() : null))
       .then((b) => (b && gen === speakGen ? URL.createObjectURL(b) : null))
       .catch(() => null),
   );
   if (!playing) playQueue();
+}
+
+/** Read a whole text (a message or a selection) from the start; onEnd runs when it finishes or is stopped. */
+function speakAll(text, onEnd) {
+  stopSpeaking();
+  onSpeakEnd = onEnd ?? null;
+  queueSentences(text, 0, true);
+  if (!playing && !audioQueue.length) finishSpeaking();
+}
+
+function finishSpeaking() {
+  const cb = onSpeakEnd;
+  onSpeakEnd = null;
+  cb?.();
 }
 
 async function playQueue() {
@@ -285,19 +319,26 @@ async function playQueue() {
     if (!url) continue;
     await new Promise((res) => {
       currentAudio = new Audio(url);
+      currentAudio.preservesPitch = true;
+      currentAudio.playbackRate = rate();
       currentAudio.onended = currentAudio.onerror = res;
       currentAudio.play().catch(res);
     });
     URL.revokeObjectURL(url);
+    if (rate() < 1 && audioQueue.length) await new Promise((r) => setTimeout(r, Math.round(900 * (1 - rate()) + 150)));
   }
   currentAudio = null;
   playing = false;
+  finishSpeaking();
   setTimeout(() => { if (!playing) { state.live?.resume(); updateMicUi(); } }, 300);
 }
 
 function stopSpeaking() {
   speakGen++;
+  speakAbort.abort();
+  speakAbort = new AbortController();
   audioQueue.length = 0;
+  finishSpeaking();
   if (currentAudio) { currentAudio.pause(); currentAudio.dispatchEvent(new Event("ended")); }
 }
 
@@ -461,6 +502,46 @@ async function init() {
     if (!prefs.voice[mode]) stopSpeaking();
     renderHeader();
   };
+  // speaking speed
+  $("#rate").value = String(prefs.rate ?? "1");
+  $("#rate").onchange = (e) => {
+    prefs.rate = e.target.value;
+    savePrefs();
+    if (currentAudio) currentAudio.playbackRate = rate();
+  };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && playing) stopSpeaking(); });
+
+  // ▶ button over any selected text
+  const selBtn = $("#selPlay");
+  const resetSel = () => { selBtn.textContent = "▶ Vorlesen"; selBtn.classList.remove("on"); };
+  const showSelButton = () => {
+    const sel = window.getSelection();
+    const text = sel && !sel.isCollapsed ? sel.toString().trim() : "";
+    if (!text || !/[a-zA-ZäöüÄÖÜß]/.test(text) || selBtn.classList.contains("on")) {
+      if (!selBtn.classList.contains("on")) selBtn.hidden = true;
+      return;
+    }
+    const r = sel.getRangeAt(0).getBoundingClientRect();
+    selBtn.style.left = `${Math.max(8, Math.min(window.innerWidth - 120, r.left + r.width / 2 - 50))}px`;
+    selBtn.style.top = `${r.top > 48 ? r.top - 40 : r.bottom + 8}px`;
+    selBtn.dataset.text = text;
+    selBtn.hidden = false;
+  };
+  document.addEventListener("mouseup", () => setTimeout(showSelButton, 10));
+  document.addEventListener("keyup", (e) => e.shiftKey && showSelButton());
+  document.addEventListener("selectionchange", () => {
+    const sel = window.getSelection();
+    if ((!sel || sel.isCollapsed) && !selBtn.classList.contains("on")) selBtn.hidden = true;
+  });
+  $("#messages").addEventListener("scroll", () => { if (!selBtn.classList.contains("on")) selBtn.hidden = true; });
+  selBtn.addEventListener("mousedown", (e) => e.preventDefault()); // keep the selection
+  selBtn.onclick = () => {
+    if (selBtn.classList.contains("on")) { stopSpeaking(); selBtn.hidden = true; return; }
+    speakAll(selBtn.dataset.text, () => { resetSel(); selBtn.hidden = true; });
+    selBtn.textContent = "⏹ Stopp";
+    selBtn.classList.add("on");
+  };
+
   $("#openExercises").onclick = async () => {
     state.config = await api("/api/config");
     renderExercises();
