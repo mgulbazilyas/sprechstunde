@@ -1,0 +1,498 @@
+import { LiveSession } from "/static/live.js";
+import { marked } from "/static/vendor/marked.esm.js";
+import DOMPurify from "/static/vendor/purify.js";
+
+marked.setOptions({ gfm: true, breaks: true });
+
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
+const prefs = JSON.parse(localStorage.getItem("prefs") || "{}");
+const savePrefs = () => localStorage.setItem("prefs", JSON.stringify(prefs));
+prefs.voice ??= { chat: false, conversation: true };
+prefs.autoSend ??= false;
+prefs.autoDelay ??= "3";
+
+const state = { config: null, sessions: [], current: null, busy: false, live: null, lastCommitAt: 0, lastKeyAt: 0 };
+
+// ------------------------------------------------------------------ api
+const api = async (path, opts = {}) => {
+  const r = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+  if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+  return r.json();
+};
+
+// ------------------------------------------------------------------ rendering
+/** Render a reply as Markdown (sanitized), then mark [English notes] and the ✏️ correction line. */
+function renderReply(node, text) {
+  node.innerHTML = DOMPurify.sanitize(marked.parse(text));
+  const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  const texts = [];
+  while (walker.nextNode()) texts.push(walker.currentNode);
+  for (const t of texts) {
+    const v = t.nodeValue;
+    if (!/\[[^\]]+\]/.test(v) || t.parentElement.closest("code, pre")) continue;
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    v.replace(/\[[^\]]+\]/g, (m, off) => {
+      frag.append(v.slice(last, off), el("span", "note", m));
+      last = off + m.length;
+    });
+    frag.append(v.slice(last));
+    t.replaceWith(frag);
+  }
+  node.querySelectorAll("p, li").forEach((p) => /^\s*✏️/.test(p.textContent) && p.classList.add("fix"));
+}
+
+function renderMessage(m) {
+  if (m.kind === "mode") {
+    const label = m.meta?.mode === "conversation" ? "🎙️ Gesprächsmodus: kurze Antworten"
+      : m.meta?.mode === "chat" ? "💬 Chatmodus: ausführliche Antworten"
+      : m.meta?.level ? `Niveau: ${m.meta.level}` : m.content;
+    return el("div", "divider", label);
+  }
+  if (m.kind === "lesson") {
+    const c = el("div", "lesson-card");
+    c.append(el("strong", null, `📘 Lektion: ${m.meta?.title ?? ""}`), el("span", null, "Kurze Erklärung, dann Rollenspiel"));
+    return c;
+  }
+  if (m.kind === "task") {
+    const c = el("div", "lesson-card");
+    c.append(el("strong", null, m.meta?.title ?? "Übung"));
+    return c;
+  }
+  const d = el("div", `msg ${m.kind}`);
+  if (m.kind === "assistant") {
+    renderReply(d, m.content);
+    addSayButton(d, () => m.content);
+  } else d.textContent = m.content;
+  return d;
+}
+
+function addSayButton(d, getText) {
+  const b = el("button", "say", "🔊");
+  b.title = "Vorlesen";
+  b.onclick = () => { stopSpeaking(); speakText(getText(), true); };
+  d.append(b);
+}
+
+const scrollDown = () => { const m = $("#messages"); m.scrollTop = m.scrollHeight; };
+
+function renderSessions() {
+  const nav = $("#sessions");
+  nav.replaceChildren();
+  for (const s of state.sessions) {
+    const row = el("div", "session" + (state.current?.id === s.id ? " active" : ""));
+    row.append(el("span", null, s.mode === "conversation" ? "🎙️" : "💬"), el("span", "name", s.title || "Neuer Chat"));
+    const del = el("button", "del", "🗑");
+    del.title = "Chat löschen";
+    del.onclick = async (e) => {
+      e.stopPropagation();
+      if (!confirm(`Chat "${s.title || "Neuer Chat"}" löschen?`)) return;
+      await api(`/api/sessions/${s.id}`, { method: "DELETE" });
+      state.sessions = state.sessions.filter((x) => x.id !== s.id);
+      if (state.current?.id === s.id) state.sessions.length ? openSession(state.sessions[0].id) : newSession();
+      renderSessions();
+    };
+    row.append(del);
+    row.onclick = () => openSession(s.id);
+    nav.append(row);
+  }
+}
+
+function renderHeader() {
+  const s = state.current;
+  $("#title").textContent = s.title || "Neuer Chat";
+  document.querySelectorAll(".modes button").forEach((b) => b.classList.toggle("on", b.dataset.mode === s.mode));
+  $("#voiceToggle").classList.toggle("on", voiceOn());
+  $("#level").value = s.level;
+}
+
+// ------------------------------------------------------------------ sessions
+async function refreshSessions() {
+  state.sessions = await api("/api/sessions");
+  renderSessions();
+}
+
+async function openSession(id) {
+  stopSpeaking();
+  state.current = await api(`/api/sessions/${id}`);
+  const box = $("#messages");
+  box.replaceChildren(...state.current.messages.map(renderMessage));
+  renderHeader();
+  renderSessions();
+  scrollDown();
+  await syncMicToMode();
+  $("#input").focus();
+}
+
+async function newSession() {
+  const mode = state.current?.mode ?? "chat";
+  const level = state.current?.level ?? state.config.default_level;
+  const s = await api("/api/sessions", { method: "POST", body: JSON.stringify({ mode, level }) });
+  await refreshSessions();
+  await openSession(s.id);
+}
+
+async function setMode(mode) {
+  const s = state.current;
+  if (s.mode === mode) return;
+  const r = await api(`/api/sessions/${s.id}`, { method: "PATCH", body: JSON.stringify({ mode }) });
+  s.mode = mode;
+  for (const m of r.added) { s.messages.push(m); $("#messages").append(renderMessage(m)); }
+  scrollDown();
+  renderHeader();
+  refreshSessions();
+  if (mode === "chat") stopSpeaking();
+  await syncMicToMode();
+}
+
+async function setLevel(level) {
+  const s = state.current;
+  const r = await api(`/api/sessions/${s.id}`, { method: "PATCH", body: JSON.stringify({ level }) });
+  s.level = level;
+  for (const m of r.added) { s.messages.push(m); $("#messages").append(renderMessage(m)); }
+  scrollDown();
+}
+
+// ------------------------------------------------------------------ sending
+async function send({ text, lessonId, task } = {}) {
+  if (state.busy) return;
+  const s = state.current;
+  if (task) {
+    $("#messages").append(renderMessage({ kind: "task", content: "", meta: { title: task.title } }));
+  } else if (!lessonId) {
+    text = (text ?? $("#input").value).trim();
+    if (!text) return;
+    $("#input").value = "";
+    const m = { kind: "user", content: text };
+    s.messages.push(m);
+    $("#messages").append(renderMessage(m));
+  } else {
+    const l = state.config.lessons.find((x) => x.id === lessonId);
+    $("#messages").append(renderMessage({ kind: "lesson", content: "", meta: { title: l?.title } }));
+  }
+  stopSpeaking();
+  setBusy(true);
+  const bubble = el("div", "msg assistant typing");
+  $("#messages").append(bubble);
+  scrollDown();
+
+  let full = "", spoken = 0;
+  const speak = voiceOn();
+  try {
+    const r = await fetch(`/api/sessions/${s.id}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(
+        task ? { exercise_id: task.exercise_id, topic_id: task.topic_id, topic_text: task.topic_text }
+          : lessonId ? { lesson_id: lessonId } : { text },
+      ),
+    });
+    if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const line = buf.slice(0, i).replace(/^data: /, "");
+        buf = buf.slice(i + 2);
+        if (!line) continue;
+        const ev = JSON.parse(line);
+        if (ev.error) throw new Error(ev.error);
+        if (ev.delta) {
+          full += ev.delta;
+          renderReply(bubble, full);
+          scrollDown();
+          if (speak) spoken = queueSentences(full, spoken, false);
+        }
+      }
+    }
+    if (speak) queueSentences(full, spoken, true);
+    bubble.classList.remove("typing");
+    const m = { kind: "assistant", content: full };
+    s.messages.push(m);
+    addSayButton(bubble, () => m.content);
+  } catch (e) {
+    bubble.remove();
+    $("#messages").append(el("div", "msg error", "Fehler: " + e.message));
+  } finally {
+    setBusy(false);
+    if (lessonId || task) s.messages = (await api(`/api/sessions/${s.id}`)).messages;
+    if (!s.title) { const fresh = await api(`/api/sessions/${s.id}`); s.title = fresh.title; renderHeader(); }
+    refreshSessions();
+  }
+}
+
+function setBusy(b) {
+  state.busy = b;
+  $("#send").disabled = b;
+  $("#status").textContent = b ? "Lena schreibt…" : "";
+}
+
+// ------------------------------------------------------------------ text to speech
+const voiceOn = () => !!prefs.voice[state.current?.mode ?? "chat"];
+
+/** What is read aloud: no [English notes], no markers or markdown. */
+const speakable = (t) => t.replace(/\[[^\]]*\]/g, " ").replace(/\p{Extended_Pictographic}|️|[·*#_`>|]/gu, " ").replace(/\s+/g, " ").trim();
+
+/** Cut finished sentences (outside [brackets]) from `text` starting at `from`; returns the new offset. */
+function queueSentences(text, from, final) {
+  let depth = 0, start = from;
+  for (let i = from; i < text.length; i++) {
+    const c = text[i];
+    if (c === "[") depth++;
+    else if (c === "]") depth = Math.max(0, depth - 1);
+    else if (depth === 0 && (c === "\n" || (/[.!?…]/.test(c) && (i + 1 < text.length ? /\s/.test(text[i + 1]) : final)))) {
+      speakText(text.slice(start, i + 1));
+      start = i + 1;
+    }
+  }
+  if (final && start < text.length) { speakText(text.slice(start)); start = text.length; }
+  return start;
+}
+
+const audioQueue = []; // promises of {url}
+let playing = false, currentAudio = null, speakGen = 0;
+
+function speakText(text) {
+  const t = speakable(text);
+  if (!t || !/[a-zA-ZäöüÄÖÜß]/.test(t)) return;
+  const gen = speakGen;
+  audioQueue.push(
+    fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: t }) })
+      .then((r) => (r.ok ? r.blob() : null))
+      .then((b) => (b && gen === speakGen ? URL.createObjectURL(b) : null))
+      .catch(() => null),
+  );
+  if (!playing) playQueue();
+}
+
+async function playQueue() {
+  playing = true;
+  state.live?.pause();
+  updateMicUi();
+  while (audioQueue.length) {
+    const url = await audioQueue.shift();
+    if (!url) continue;
+    await new Promise((res) => {
+      currentAudio = new Audio(url);
+      currentAudio.onended = currentAudio.onerror = res;
+      currentAudio.play().catch(res);
+    });
+    URL.revokeObjectURL(url);
+  }
+  currentAudio = null;
+  playing = false;
+  setTimeout(() => { if (!playing) { state.live?.resume(); updateMicUi(); } }, 300);
+}
+
+function stopSpeaking() {
+  speakGen++;
+  audioQueue.length = 0;
+  if (currentAudio) { currentAudio.pause(); currentAudio.dispatchEvent(new Event("ended")); }
+}
+
+// ------------------------------------------------------------------ live mic
+async function transcribe(audio) {
+  const r = await fetch("/api/stt", { method: "POST", body: audio.buffer.slice(audio.byteOffset, audio.byteOffset + audio.byteLength) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+async function startMic() {
+  if (state.live) return;
+  const live = new LiveSession(transcribe, {
+    onUpdate: (u) => {
+      $("#tentative").textContent = u.tentative ? "… " + u.tentative : "";
+      const ring = $("#mic .ring");
+      ring.style.opacity = u.speaking ? Math.min(1, u.level * 40) : 0;
+      ring.style.transform = `scale(${1 + Math.min(0.3, u.level * 6)})`;
+    },
+    onCommit: (text) => {
+      const inp = $("#input");
+      inp.value = (inp.value.trim() ? inp.value.trimEnd() + " " : "") + text;
+      state.lastCommitAt = performance.now();
+    },
+  });
+  state.live = live;
+  try {
+    await live.start();
+    if (playing) live.pause();
+  } catch (e) {
+    state.live = null;
+    $("#status").textContent = "Mikrofon nicht verfügbar: " + e.message;
+  }
+  updateMicUi();
+}
+
+async function stopMic() {
+  const live = state.live;
+  if (!live) return;
+  state.live = null;
+  updateMicUi();
+  await live.stop();
+  $("#tentative").textContent = "";
+}
+
+function updateMicUi() {
+  const b = $("#mic");
+  b.classList.toggle("on", !!state.live && !state.live.paused);
+  b.classList.toggle("paused", !!state.live && state.live.paused);
+  b.title = state.live ? (state.live.paused ? "Mikrofon pausiert, während Lena spricht" : "Mikrofon an (klicken = aus)") : "Mikrofon aus (klicken = an)";
+}
+
+async function syncMicToMode() {
+  if (state.current?.mode === "conversation") await startMic();
+  else await stopMic();
+}
+
+/** Auto-send: after a spoken phrase, send once there is `autoDelay` seconds of quiet (no speech, no typing). */
+setInterval(() => {
+  const cd = $("#countdown");
+  cd.textContent = "";
+  if (!prefs.autoSend || state.busy || !state.live || state.live.paused) return;
+  const text = $("#input").value.trim();
+  if (!text || state.lastCommitAt <= state.lastKeyAt || $("#tentative").textContent) return;
+  const last = Math.max(state.lastCommitAt, state.lastKeyAt, state.live.lastSpeechAt);
+  const left = Number(prefs.autoDelay) * 1000 - (performance.now() - last);
+  if (left <= 0) send();
+  else if (left < 2500) cd.textContent = `sende in ${Math.ceil(left / 1000)} s…`;
+}, 200);
+
+// ------------------------------------------------------------------ lessons
+// ------------------------------------------------------------------ exercises
+let chosenExercise = null;
+
+function showExerciseStep(step) {
+  $("#exStep1").hidden = step !== 1;
+  $("#exStep2").hidden = step !== 2;
+  $("#exBack").hidden = step !== 2;
+  $("#exTitle").textContent = step === 1 ? "Übungen" : `${chosenExercise.icon} ${chosenExercise.title}`;
+}
+
+function startExercise(topic) {
+  const ex = chosenExercise;
+  const own = $("#topicText").value.trim();
+  const label = topic && own ? `${topic.title}: ${own}` : topic ? topic.title : own;
+  $("#exercises").close();
+  send({ task: { exercise_id: ex.id, topic_id: topic?.id ?? null, topic_text: own, title: `${ex.icon} ${ex.title}` + (label ? ` · ${label}` : "") } });
+}
+
+function renderExercises() {
+  const { exercises, topics } = state.config.exercises;
+  const list = $("#exList");
+  list.replaceChildren();
+  for (const ex of exercises) {
+    const b = el("button", "ex-card");
+    b.append(el("b", null, `${ex.icon} ${ex.title}`), el("small", null, ex.summary));
+    b.onclick = () => {
+      chosenExercise = ex;
+      if (ex.no_topic) return startExercise(null);
+      $("#topicText").value = "";
+      showExerciseStep(2);
+      $("#topicText").focus();
+    };
+    list.append(b);
+  }
+  const tl = $("#topicList");
+  tl.replaceChildren();
+  const groups = [["student", "Wichtig im Studentenleben"], ["other", "Auch wichtig, aber seltener"]];
+  for (const [g, heading] of groups) {
+    tl.append(el("h3", null, heading));
+    for (const t of topics.filter((x) => x.group === g).sort((a, b) => a.rank - b.rank)) {
+      const b = el("button", "topic");
+      const text = el("span");
+      text.append(el("span", null, t.title), el("small", null, t.summary));
+      b.append(el("span", "rank", String(t.rank)), text);
+      b.onclick = () => startExercise(t);
+      tl.append(b);
+    }
+  }
+  showExerciseStep(1);
+}
+
+function renderLessons() {
+  const list = $("#lessonList");
+  list.replaceChildren();
+  const lessons = state.config.lessons;
+  if (!lessons.length) { list.append(el("p", "hint", "Noch keine Lektionen (data/lessons.json fehlt).")); return; }
+  for (const level of state.config.levels) {
+    const ls = lessons.filter((l) => l.level === level);
+    if (!ls.length) continue;
+    list.append(el("h3", null, level));
+    for (const l of ls) {
+      const b = el("button", "lesson");
+      b.append(el("span", null, l.title), el("small", null, (l.can_do || []).join(" · ")));
+      b.onclick = () => { $("#lessons").close(); send({ lessonId: l.id }); };
+      list.append(b);
+    }
+  }
+}
+
+// ------------------------------------------------------------------ wiring
+async function init() {
+  state.config = await api("/api/config");
+  const lv = $("#level");
+  for (const l of state.config.levels) lv.append(new Option(l, l));
+  lv.onchange = () => setLevel(lv.value);
+
+  $("#autoSend").checked = prefs.autoSend;
+  $("#autoDelay").value = prefs.autoDelay;
+  $("#autoSend").onchange = (e) => { prefs.autoSend = e.target.checked; savePrefs(); };
+  $("#autoDelay").onchange = (e) => { prefs.autoDelay = e.target.value; savePrefs(); };
+
+  $("#newChat").onclick = newSession;
+  $("#send").onclick = () => send();
+  $("#mic").onclick = () => (state.live ? stopMic() : startMic());
+  document.querySelectorAll(".modes button").forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
+  $("#voiceToggle").onclick = () => {
+    const mode = state.current.mode;
+    prefs.voice[mode] = !prefs.voice[mode];
+    savePrefs();
+    if (!prefs.voice[mode]) stopSpeaking();
+    renderHeader();
+  };
+  $("#openExercises").onclick = async () => {
+    state.config = await api("/api/config");
+    renderExercises();
+    $("#exercises").showModal();
+  };
+  $("#exBack").onclick = () => showExerciseStep(1);
+  $("#exStart").onclick = () => startExercise(null);
+  $("#topicText").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); startExercise(null); } });
+
+  $("#openLessons").onclick = async () => {
+    state.config = await api("/api/config");
+    renderLessons();
+    $("#lessons").showModal();
+  };
+
+  const input = $("#input");
+  input.addEventListener("input", () => (state.lastKeyAt = performance.now()));
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+  });
+  // Enter anywhere (outside other controls) sends what the mic wrote
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.shiftKey || e.target.closest("textarea, input, select, button, dialog")) return;
+    e.preventDefault();
+    send();
+  });
+  // browsers need a click before audio can start
+  document.addEventListener("click", () => state.live?.ctx?.state === "suspended" && state.live.ctx.resume(), { capture: true });
+
+  await refreshSessions();
+  if (state.sessions.length) await openSession(state.sessions[0].id);
+  else await newSession();
+}
+
+init().catch((e) => ($("#status").textContent = "Startfehler: " + e.message));

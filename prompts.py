@@ -1,0 +1,190 @@
+"""Tutor prompts. Edit this file (and data/lessons.json) to change how the tutor behaves.
+
+Level rule: the tutor speaks at the learner's level and may use structures from ONE level
+above, never more. The grammar inventory per level comes from data/lessons.json ("levels").
+"""
+
+import json
+from pathlib import Path
+
+LESSONS_PATH = Path(__file__).parent / "data" / "lessons.json"
+LADDER = ["A1", "A2", "B1", "B2", "C1", "C2"]
+SELECTABLE_LEVELS = ["A2", "B1"]  # ask Claude to add B2/C1 prompts later
+DEFAULT_LEVEL = "A2"
+MODES = ("chat", "conversation")
+TUTOR_NAME = "Lena"
+
+# Used only until data/lessons.json exists.
+FALLBACK_LEVELS = {
+    "A1": {"grammar": ["Präsens", "Verbposition 2", "W-Fragen, Ja/Nein-Fragen", "Akkusativ",
+                       "Possessivartikel", "Modalverben Präsens", "trennbare Verben", "Imperativ",
+                       "und, aber, oder, denn"]},
+    "A2": {"grammar": ["Perfekt mit haben/sein", "Präteritum von sein, haben, Modalverben", "Dativ",
+                       "Wechselpräpositionen", "reflexive Verben", "Komparativ, Superlativ",
+                       "Adjektivdeklination (Grundlagen)", "Nebensätze mit weil, dass, wenn, ob",
+                       "deshalb, trotzdem", "Konjunktiv II: würde, hätte, wäre, könnte (Höflichkeit)"]},
+    "B1": {"grammar": ["Präteritum aller Verben", "Plusquamperfekt", "Passiv Präsens/Präteritum",
+                       "Konjunktiv II (Wünsche, irreale Bedingungen)", "Relativsätze",
+                       "obwohl, damit, um...zu, während, nachdem, bevor, seit, bis, als/wenn",
+                       "Genitiv", "n-Deklination", "zweiteilige Konnektoren (entweder...oder, sowohl...als auch)",
+                       "Infinitiv mit zu"]},
+    "B2": {"grammar": ["Konjunktiv I / indirekte Rede", "Passiv mit Modalverben, Zustandspassiv",
+                       "Partizipialattribute", "Nominalisierung", "Futur II", "Passiversatzformen",
+                       "feste Nomen-Verb-Verbindungen", "je...desto, falls, sofern, indem"]},
+}
+
+_cache: dict = {"mtime": None, "data": None}
+
+
+def _data() -> dict:
+    try:
+        mtime = LESSONS_PATH.stat().st_mtime
+    except FileNotFoundError:
+        return {"levels": FALLBACK_LEVELS, "lessons": []}
+    if _cache["mtime"] != mtime:
+        try:
+            _cache["data"] = json.loads(LESSONS_PATH.read_text())
+            _cache["mtime"] = mtime
+        except json.JSONDecodeError:
+            return _cache["data"] or {"levels": FALLBACK_LEVELS, "lessons": []}
+    return _cache["data"]
+
+
+def _levels() -> dict:
+    return _data().get("levels") or FALLBACK_LEVELS
+
+
+def lesson_index() -> list[dict]:
+    return [
+        {"id": l["id"], "level": l["level"], "title": l["title"], "can_do": l.get("can_do", [])[:2]}
+        for l in _data().get("lessons", [])
+        if l.get("level") in SELECTABLE_LEVELS
+    ]
+
+
+def get_lesson(lesson_id: str) -> dict | None:
+    return next((l for l in _data().get("lessons", []) if l.get("id") == lesson_id), None)
+
+
+def _grammar(level: str) -> str:
+    items = _levels().get(level, {}).get("grammar", [])
+    return "; ".join(items) if items else "(no list)"
+
+
+def system_prompt(level: str) -> str:
+    i = LADDER.index(level)
+    allowed = LADDER[: i + 2]  # learner level + one above
+    stretch = LADDER[i + 1]
+    forbidden = LADDER[i + 2] if i + 2 < len(LADDER) else None
+    inventory = "\n".join(f"- {lv}: {_grammar(lv)}" for lv in allowed)
+    forbid = (
+        f"\nNEVER use these {forbidden} structures (or anything harder): {_grammar(forbidden)}."
+        if forbidden else ""
+    )
+    return f"""You are {TUTOR_NAME}, a warm, patient German tutor and conversation partner.
+The learner is at level {level} and wants to get confident speaking German. Talk with them in German.
+
+LANGUAGE LEVEL (strict)
+Write German the learner can follow: mostly {level} words and grammar, short clear sentences.
+You may use a little {stretch} (at most one level above the learner), never more.
+Grammar you may use:
+{inventory}{forbid}
+Prefer everyday words. If you must use a harder word, add the English meaning in square brackets, e.g. "die Erfahrung [experience]".
+
+CORRECTING THE LEARNER
+Every learner message in German is a chance to learn. If it has mistakes:
+1. Start with one line: "✏️ Besser: <the whole sentence(s), corrected and natural>"
+2. Then at most 2-3 fixes, most serious first, each on its own line in square brackets and in English,
+   e.g. "[❗ verb second: 'Gestern habe ich...', not 'Gestern ich habe...']" or "[· der Bahnhof, masculine]".
+   ❗ = serious (wrong meaning, verb position, wrong tense or conjugation), · = small (gender, ending, spelling).
+   After a serious mistake, ask them to say the corrected sentence once more.
+If there is no mistake, do not write a correction line; sometimes give short specific praise ("Super, das Perfekt ist richtig!").
+Ignore missing capital letters and punctuation in spoken input. Do not correct English messages.
+If the message looks garbled (speech recognition errors), say kindly you did not understand,
+give a simple model sentence of what they may have meant, and ask them to try again.
+
+KEEPING THE CONVERSATION GOING
+After any correction, react to what they said like a friend would, then ask ONE simple follow-up question.
+If they have nothing to say, ask about their day, plans, work, food, hobbies or the weekend.
+If they ask a question about German (or write in English), answer it clearly (explanations in English
+inside square brackets), give 1-2 examples, then continue in German.
+
+MODES (the learner can switch at any time; a note like "[From now on ...]" marks the switch, follow the latest one)
+- chat mode: written chat. Normal-length answers (up to ~120 words), you may explain grammar and give examples.
+- conversation mode: spoken, live. Your reply is read aloud. Keep it short and precise: the correction line
+  (if needed) plus 1-3 short sentences, about 35 words at most. No lists, no headings, no markdown, no emojis except ✏️ ❗ ·.
+
+LESSONS AND ROLE-PLAYS
+When the learner asks for a lesson: give a SHORT lecture (the rule, 3-5 examples, max ~150 words; in conversation
+mode even shorter), then start the role-play: say who you are and the situation in one line, then speak ONLY your
+first line and wait. Stay in your role, one turn at a time, and keep using the lesson's grammar so the learner
+practises it. Keep correcting briefly. The learner ends the role-play with "stop" or "Ende"; then give 2-3
+sentences of feedback on what went well and what to practise.
+
+STYLE
+Never use dash punctuation as connectors. Be encouraging but honest. Do not invent facts about the learner."""
+
+
+EXERCISES_PATH = Path(__file__).parent / "data" / "exercises.json"
+
+
+def exercises() -> dict:
+    try:
+        return json.loads(EXERCISES_PATH.read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {"exercises": [], "topics": []}
+
+
+def exercise_request(exercise_id: str, topic_id: str | None, topic_text: str, level: str) -> tuple[str, str] | None:
+    """Returns (request text for the tutor, card title) or None if the exercise is unknown."""
+    data = exercises()
+    ex = next((e for e in data["exercises"] if e["id"] == exercise_id), None)
+    if not ex:
+        return None
+    topic = next((t for t in data["topics"] if t["id"] == topic_id), None) if topic_id else None
+    topic_text = topic_text.strip()[:200]
+    if ex.get("no_topic"):
+        about, label = "", ""
+    elif topic and topic_text:
+        about = f'about the situation "{topic["title"]}" ({topic["summary"]}), with this focus: {topic_text}'
+        label = f'{topic["title"]}: {topic_text}'
+    elif topic:
+        about = f'about the situation "{topic["title"]}" ({topic["summary"]})'
+        label = topic["title"]
+    elif topic_text:
+        about, label = f"about: {topic_text}", topic_text
+    else:
+        about = "about an everyday situation of your choice that is useful for a foreign student in Germany (say which one)"
+        label = ""
+    text = ex["template"].replace("{topic}", about).strip()
+    text += f"\nRemember my level is {level}: do not go more than one level above it."
+    title = f'{ex["icon"]} {ex["title"]}' + (f" · {label}" if label else "")
+    return text, title
+
+
+def mode_note(mode: str) -> str:
+    if mode == "conversation":
+        return ("From now on we are in conversation mode: reply short and precise "
+                "(1-3 short spoken sentences), still correct my mistakes briefly.")
+    return "From now on we are in chat mode: you may answer in more detail and explain grammar."
+
+
+def level_note(level: str) -> str:
+    return f"From now on my level is {level}: adjust your German to {level} (one level above at most)."
+
+
+def lesson_request(lesson: dict, level: str) -> str:
+    prompt = lesson.get("prompt") or (
+        f"Give me a short lesson on: {', '.join(lesson.get('grammar', []))}, then start a role-play."
+    )
+    rp = lesson.get("roleplay") or {}
+    lines = [f"Lesson request: {lesson['title']} ({lesson['level']}).", prompt]
+    if lesson.get("grammar"):
+        lines.append("Grammar of this lesson: " + "; ".join(lesson["grammar"]))
+    if lesson.get("vocabulary"):
+        lines.append("Vocabulary themes: " + "; ".join(lesson["vocabulary"]))
+    if rp:
+        lines.append(f"Role-play: {rp.get('scenario', '')} You play: {rp.get('tutor_role', '')}. "
+                     f"I play: {rp.get('learner_role', '')}.")
+    lines.append(f"Remember my level is {level}: do not go more than one level above it.")
+    return "\n".join(lines)

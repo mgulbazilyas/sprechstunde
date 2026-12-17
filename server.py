@@ -1,0 +1,333 @@
+"""Deutsch Chat: a small German practice chat with a chat mode and a spoken conversation mode.
+
+LLM and German TTS come from Ollama; live speech-to-text runs locally with mlx-whisper.
+"""
+
+import asyncio
+import json
+import os
+import sqlite3
+import threading
+import time
+import uuid
+from pathlib import Path
+
+import httpx
+import numpy as np
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+
+import prompts
+
+ROOT = Path(__file__).parent
+DB_PATH = ROOT / "data" / "chat.db"
+OLLAMA = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+CHAT_MODEL = os.environ.get("CHAT_MODEL", "qwen4:35b-dflash2-100k")
+REASONING = os.environ.get("CHAT_REASONING_EFFORT", "none")
+TTS_MODEL = os.environ.get("TTS_MODEL", "phonon:de")
+TTS_VOICE = os.environ.get("TTS_VOICE", "default")
+STT_MODEL = os.environ.get("STT_MODEL", "mlx-community/whisper-large-v3-turbo")
+STT_LANGUAGE = os.environ.get("STT_LANGUAGE", "de")
+HISTORY_CHAR_BUDGET = int(os.environ.get("HISTORY_CHAR_BUDGET", "60000"))
+
+app = FastAPI(title="Deutsch Chat")
+
+# ---------------------------------------------------------------- database
+
+_db_lock = threading.Lock()
+
+
+def db() -> sqlite3.Connection:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+CONN = db()
+CONN.executescript(
+    """
+    CREATE TABLE IF NOT EXISTS sessions (
+        id TEXT PRIMARY KEY, title TEXT NOT NULL DEFAULT '', mode TEXT NOT NULL,
+        level TEXT NOT NULL, created REAL NOT NULL, updated REAL NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL,
+        kind TEXT NOT NULL, content TEXT NOT NULL, meta TEXT, created REAL NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS messages_session ON messages(session_id, id);
+    """
+)
+
+
+def q(sql: str, args: tuple = (), one: bool = False):
+    with _db_lock:
+        cur = CONN.execute(sql, args)
+        CONN.commit()
+        rows = cur.fetchall()
+    rows = [dict(r) for r in rows]
+    return (rows[0] if rows else None) if one else rows
+
+
+def add_message(session_id: str, kind: str, content: str, meta: dict | None = None) -> dict:
+    now = time.time()
+    with _db_lock:
+        cur = CONN.execute(
+            "INSERT INTO messages(session_id, kind, content, meta, created) VALUES (?,?,?,?,?)",
+            (session_id, kind, content, json.dumps(meta) if meta else None, now),
+        )
+        CONN.execute("UPDATE sessions SET updated=? WHERE id=?", (now, session_id))
+        CONN.commit()
+        mid = cur.lastrowid
+    return {"id": mid, "kind": kind, "content": content, "meta": meta, "created": now}
+
+
+def get_session(session_id: str) -> dict:
+    s = q("SELECT * FROM sessions WHERE id=?", (session_id,), one=True)
+    if not s:
+        raise HTTPException(404, "session not found")
+    return s
+
+
+def session_messages(session_id: str) -> list[dict]:
+    rows = q("SELECT * FROM messages WHERE session_id=? ORDER BY id", (session_id,))
+    for r in rows:
+        r["meta"] = json.loads(r["meta"]) if r["meta"] else None
+    return rows
+
+
+# ---------------------------------------------------------------- sessions API
+
+
+@app.get("/api/config")
+def config():
+    return {
+        "levels": prompts.SELECTABLE_LEVELS,
+        "default_level": prompts.DEFAULT_LEVEL,
+        "lessons": prompts.lesson_index(),
+        "exercises": prompts.exercises(),
+        "model": CHAT_MODEL,
+    }
+
+
+@app.get("/api/sessions")
+def list_sessions():
+    return q("SELECT id, title, mode, level, updated FROM sessions ORDER BY updated DESC")
+
+
+@app.post("/api/sessions")
+async def create_session(request: Request):
+    body = await request.json()
+    mode = body.get("mode", "chat")
+    level = body.get("level", prompts.DEFAULT_LEVEL)
+    if mode not in prompts.MODES or level not in prompts.SELECTABLE_LEVELS:
+        raise HTTPException(400, "bad mode or level")
+    sid = uuid.uuid4().hex[:12]
+    now = time.time()
+    q("INSERT INTO sessions VALUES (?,?,?,?,?,?)", (sid, "", mode, level, now, now))
+    add_message(sid, "mode", prompts.mode_note(mode), {"mode": mode})
+    return {**get_session(sid), "messages": session_messages(sid)}
+
+
+@app.get("/api/sessions/{sid}")
+def read_session(sid: str):
+    return {**get_session(sid), "messages": session_messages(sid)}
+
+
+@app.patch("/api/sessions/{sid}")
+async def update_session(sid: str, request: Request):
+    s = get_session(sid)
+    body = await request.json()
+    added = []
+    if "title" in body:
+        q("UPDATE sessions SET title=? WHERE id=?", (str(body["title"])[:80], sid))
+    if "mode" in body and body["mode"] != s["mode"]:
+        if body["mode"] not in prompts.MODES:
+            raise HTTPException(400, "bad mode")
+        q("UPDATE sessions SET mode=? WHERE id=?", (body["mode"], sid))
+        added.append(add_message(sid, "mode", prompts.mode_note(body["mode"]), {"mode": body["mode"]}))
+    if "level" in body and body["level"] != s["level"]:
+        if body["level"] not in prompts.SELECTABLE_LEVELS:
+            raise HTTPException(400, "bad level")
+        q("UPDATE sessions SET level=? WHERE id=?", (body["level"], sid))
+        added.append(add_message(sid, "mode", prompts.level_note(body["level"]), {"level": body["level"]}))
+    return {**get_session(sid), "added": added}
+
+
+@app.delete("/api/sessions/{sid}")
+def delete_session(sid: str):
+    get_session(sid)
+    q("DELETE FROM messages WHERE session_id=?", (sid,))
+    q("DELETE FROM sessions WHERE id=?", (sid,))
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- chat
+
+
+def llm_messages(session: dict, messages: list[dict]) -> list[dict]:
+    """History for the model. Mode/level notes are folded into the next learner message."""
+    out: list[dict] = []
+    pending: list[str] = []
+    for m in messages:
+        if m["kind"] == "mode":
+            pending.append(m["content"])
+        elif m["kind"] in ("user", "lesson", "task"):
+            text = m["content"]
+            if pending:
+                text = "\n".join(f"[{n}]" for n in pending) + "\n" + text
+                pending = []
+            out.append({"role": "user", "content": text})
+        elif m["kind"] == "assistant":
+            out.append({"role": "assistant", "content": m["content"]})
+    # keep the newest messages within the budget (drop from the start, keep pairs aligned)
+    while sum(len(m["content"]) for m in out) > HISTORY_CHAR_BUDGET and len(out) > 2:
+        out = out[2:] if out[0]["role"] == "user" else out[1:]
+    return [{"role": "system", "content": prompts.system_prompt(session["level"])}] + out
+
+
+@app.post("/api/sessions/{sid}/chat")
+async def chat(sid: str, request: Request):
+    session = get_session(sid)
+    body = await request.json()
+    lesson_id = body.get("lesson_id")
+    exercise_id = body.get("exercise_id")
+    if exercise_id:
+        built = prompts.exercise_request(exercise_id, body.get("topic_id"), str(body.get("topic_text") or ""),
+                                         session["level"])
+        if not built:
+            raise HTTPException(404, "exercise not found")
+        text, title = built
+        add_message(sid, "task", text, {"exercise_id": exercise_id, "title": title})
+        if not session["title"]:
+            q("UPDATE sessions SET title=? WHERE id=?", (title[:80], sid))
+    elif lesson_id:
+        lesson = prompts.get_lesson(lesson_id)
+        if not lesson:
+            raise HTTPException(404, "lesson not found")
+        add_message(sid, "lesson", prompts.lesson_request(lesson, session["level"]),
+                    {"lesson_id": lesson_id, "title": lesson["title"], "level": lesson["level"]})
+        if not session["title"]:
+            q("UPDATE sessions SET title=? WHERE id=?", (f"Lektion: {lesson['title']}"[:80], sid))
+    else:
+        text = str(body.get("text", "")).strip()
+        if not text:
+            raise HTTPException(400, "empty message")
+        add_message(sid, "user", text)
+        if not session["title"]:
+            q("UPDATE sessions SET title=? WHERE id=?", (text[:60], sid))
+
+    msgs = llm_messages(session, session_messages(sid))
+
+    async def stream():
+        parts: list[str] = []
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(300, connect=10)) as client:
+                payload = {"model": CHAT_MODEL, "messages": msgs, "stream": True, "temperature": 0.7}
+                if REASONING:
+                    payload["reasoning_effort"] = REASONING
+                async with client.stream("POST", f"{OLLAMA}/v1/chat/completions", json=payload) as r:
+                    if r.status_code != 200:
+                        err = (await r.aread()).decode(errors="replace")[:300]
+                        yield f"data: {json.dumps({'error': f'LLM HTTP {r.status_code}: {err}'})}\n\n"
+                        return
+                    async for line in r.aiter_lines():
+                        if not line.startswith("data: ") or line == "data: [DONE]":
+                            continue
+                        chunk = json.loads(line[6:])
+                        choices = chunk.get("choices") or []
+                        delta = (choices[0].get("delta") or {}).get("content") if choices else None
+                        if delta:
+                            parts.append(delta)
+                            yield f"data: {json.dumps({'delta': delta})}\n\n"
+        except (httpx.HTTPError, asyncio.CancelledError) as exc:
+            if parts:  # keep what arrived
+                add_message(sid, "assistant", "".join(parts).strip())
+            if isinstance(exc, asyncio.CancelledError):
+                raise
+            yield f"data: {json.dumps({'error': f'LLM unreachable: {exc}'})}\n\n"
+            return
+        reply = "".join(parts).strip()
+        saved = add_message(sid, "assistant", reply) if reply else None
+        yield f"data: {json.dumps({'done': True, 'id': saved and saved['id']})}\n\n"
+
+    return StreamingResponse(stream(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+# ---------------------------------------------------------------- speech
+
+_stt_lock = threading.Lock()
+
+
+def _transcribe(audio: np.ndarray) -> str:
+    import mlx_whisper
+
+    with _stt_lock:
+        result = mlx_whisper.transcribe(
+            audio,
+            path_or_hf_repo=STT_MODEL,
+            language=STT_LANGUAGE,
+            condition_on_previous_text=False,
+            temperature=0.0,
+            verbose=None,
+        )
+    return result.get("text", "").strip()
+
+
+@app.post("/api/stt")
+async def stt(request: Request):
+    """Body: raw little-endian float32 samples, 16 kHz mono."""
+    data = await request.body()
+    if not data or len(data) % 4:
+        raise HTTPException(400, "expected float32 PCM")
+    audio = np.frombuffer(data, dtype="<f4").astype(np.float32)
+    if audio.size > 16000 * 30:
+        audio = audio[-16000 * 30:]
+    t = time.perf_counter()
+    text = await asyncio.to_thread(_transcribe, audio)
+    return {"text": text, "seconds": time.perf_counter() - t}
+
+
+@app.post("/api/tts")
+async def tts(request: Request):
+    body = await request.json()
+    text = str(body.get("text", "")).strip()[:1000]
+    if not text:
+        raise HTTPException(400, "empty text")
+    async with httpx.AsyncClient(timeout=60) as client:
+        r = await client.post(
+            f"{OLLAMA}/v1/audio/speech",
+            json={"model": TTS_MODEL, "input": text, "voice": TTS_VOICE, "response_format": "wav"},
+        )
+    if r.status_code != 200:
+        raise HTTPException(502, f"TTS failed: {r.text[:200]}")
+    return Response(r.content, media_type="audio/wav")
+
+
+@app.on_event("startup")
+async def warm_up():
+    # load the Whisper weights once so the first live phrase is fast
+    def _warm():
+        try:
+            _transcribe(np.zeros(16000, dtype=np.float32))
+        except Exception as exc:  # pragma: no cover - only logs
+            print("STT warm-up failed:", exc)
+
+    asyncio.get_running_loop().run_in_executor(None, _warm)
+
+
+# ---------------------------------------------------------------- static
+
+app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+
+
+@app.get("/")
+def index():
+    return FileResponse(ROOT / "static" / "index.html")
+
+
+@app.get("/live-capture-worklet.js")
+def worklet():
+    return FileResponse(ROOT / "static" / "live-capture-worklet.js", media_type="text/javascript")

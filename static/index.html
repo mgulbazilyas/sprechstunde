@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deutsch Chat</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="brand">Deutsch Chat</div>
+    <button id="newChat" class="primary">+ Neuer Chat</button>
+    <nav id="sessions" aria-label="Chats"></nav>
+    <div class="side-footer">
+      <button id="openExercises">🧩 Übungen</button>
+      <button id="openLessons">📘 Lektionen</button>
+      <label class="row">Niveau
+        <select id="level"></select>
+      </label>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div id="title">…</div>
+      <div class="modes" role="group" aria-label="Modus">
+        <button data-mode="chat">💬 Chat</button>
+        <button data-mode="conversation">🎙️ Gespräch</button>
+      </div>
+      <button id="voiceToggle" title="Antworten vorlesen">🔈 Vorlesen</button>
+    </header>
+
+    <section id="messages" aria-live="polite"></section>
+
+    <footer id="composer">
+      <div id="tentative" aria-live="polite"></div>
+      <div class="input-row">
+        <button id="mic" title="Mikrofon an/aus"><span class="ring"></span>🎤</button>
+        <textarea id="input" rows="2" placeholder="Schreib oder sprich auf Deutsch… (Enter = senden, Shift+Enter = neue Zeile)"></textarea>
+        <button id="send" class="primary">Senden</button>
+      </div>
+      <div class="options">
+        <label><input type="checkbox" id="autoSend" /> Automatisch senden nach</label>
+        <select id="autoDelay">
+          <option value="2">2 s</option>
+          <option value="3">3 s</option>
+          <option value="4">4 s</option>
+          <option value="6">6 s</option>
+          <option value="8">8 s</option>
+        </select>
+        <span>Pause</span>
+        <span id="countdown"></span>
+        <span id="status"></span>
+      </div>
+    </footer>
+  </main>
+
+  <dialog id="lessons">
+    <form method="dialog" class="dialog-head">
+      <strong>Lektionen</strong>
+      <button aria-label="Schließen">✕</button>
+    </form>
+    <p class="hint">Wähle eine Lektion: kurze Erklärung, dann ein Rollenspiel im Chat. "stop" beendet das Rollenspiel.</p>
+    <div id="lessonList"></div>
+  </dialog>
+
+  <dialog id="exercises">
+    <form method="dialog" class="dialog-head">
+      <span><button type="button" id="exBack" class="back" hidden>←</button> <strong id="exTitle">Übungen</strong></span>
+      <button aria-label="Schließen">✕</button>
+    </form>
+    <div id="exStep1">
+      <p class="hint">Was möchtest du üben? Danach kannst du ein Thema wählen (optional).</p>
+      <div id="exList" class="ex-grid"></div>
+    </div>
+    <div id="exStep2" hidden>
+      <div class="topic-own">
+        <input id="topicText" placeholder="Eigenes Thema oder Fokus (optional), z. B. &quot;Pfand zurückgeben&quot;" />
+        <button id="exStart" class="primary">Start</button>
+      </div>
+      <p class="hint">Ein Thema anklicken startet sofort (dein Text oben wird als Fokus mitgeschickt). Ohne Thema: einfach "Start".</p>
+      <div id="topicList"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

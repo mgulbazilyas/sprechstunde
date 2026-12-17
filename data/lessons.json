@@ -1,0 +1,1166 @@
+{
+  "sources": [
+    "https://www.goethe.de/pro/relaunch/prf/de/Pruefungsziele_Testbeschreibung_A2_Fit2.pdf",
+    "https://www.goethe.de/ins/cz/en/spr/prf/gzsd2.cfm",
+    "https://deutsch.vhs-lernportal.de/wws/bin/4007530-4015506-2-dvv_grammatiklisten_a2.pdf",
+    "https://beruf.vhs-lernportal.de/wws/bin/4007530-4015506-3-dvv_grammatiklisten_b1.pdf",
+    "https://shop.hueber.de/media/hueber_dateien/Internet_Inhaltsverz/Red1/9783193019028_Inhalt.pdf",
+    "https://legacy.hueber.de/media/36/menschen-a22-inhalt.pdf",
+    "https://edit.hueber.de/media/36/978-3-19-101903-7_Inhalt.pdf",
+    "https://cdn2.sowa.pl/f/mmcdwfshhxmm4.pdf",
+    "https://edit.hueber.de/shared/elka/Internet_Inhaltsverz/Red1/978-3-19-301085-8_Inhalt.pdf"
+  ],
+  "levels": {
+    "A1": {
+      "grammar": [
+        "Präsens of regular and common irregular verbs; sein, haben",
+        "trennbare Verben (Präsens)",
+        "Modalverben Präsens: können, wollen, müssen, dürfen, sollen, möchten",
+        "Imperativ (du, ihr, Sie)",
+        "Perfekt of frequent verbs (gemacht, gegangen) as fixed chunks",
+        "Präteritum war, hatte",
+        "Nominativ and Akkusativ; Dativ only in fixed phrases (mit dem Bus, bei mir)",
+        "bestimmter/unbestimmter Artikel, kein, Possessivartikel (mein, dein, sein, ihr, unser, euer, Ihr) in Nom./Akk.",
+        "Personalpronomen Nominativ and Akkusativ",
+        "Plural of nouns",
+        "Negation with nicht and kein",
+        "W-Fragen and Ja/Nein-Fragen",
+        "Verbzweitstellung, Satzklammer (Modalverb, trennbares Verb)",
+        "Hauptsatz connectors: und, oder, aber, sondern",
+        "Prepositions: in, an, auf (Ort, fixed), mit, aus, von, nach, zu, um, am, im (Zeit)",
+        "Zahlen, Uhrzeit, Datum, gern"
+      ],
+      "notes": "Survival level: short main clauses, present tense, no subordinate clauses. Tutor may use these freely with any learner."
+    },
+    "A2": {
+      "grammar": [
+        "Perfekt of all verbs: haben/sein, trennbare, untrennbare (be-, ver-, er-), Verben auf -ieren, Mischverben",
+        "Präteritum of sein, haben and Modalverben (musste, konnte, wollte, durfte, sollte); receptive: kam, sagte, gab",
+        "Konjunktiv II for politeness and advice: hätte gern, könnte, würde, sollte, wäre",
+        "Dativ as a full case: Dativ-Ergänzung, Verben mit Dativ (helfen, gefallen, gehören, schmecken), Personalpronomen im Dativ, Possessivartikel im Dativ",
+        "Stellung der Objekte (Dativ vor Akkusativ; Pronomen Akkusativ vor Dativ)",
+        "Wechselpräpositionen (an, auf, hinter, in, neben, über, unter, vor, zwischen) with Akkusativ (wohin?) and Dativ (wo?)",
+        "Positionsverben: stellen/stehen, legen/liegen, hängen, setzen/sitzen",
+        "Lokale Präpositionen: bei, zu, nach, aus, von; Direktionaladverbien hierhin, dorthin, rein, raus",
+        "Temporale Präpositionen: vor, nach, seit, ab, bis, von ... bis, über, zwischen, für",
+        "Genitiv bei Namen (Annas Mutter) and von + Dativ as substitute",
+        "Reflexive Verben (sich freuen, sich bewegen) incl. Reflexivpronomen im Dativ (ich wasche mir die Hände)",
+        "Verben mit Präpositionen (warten auf, sich interessieren für) and Präpositionaladverbien worauf?/darauf",
+        "Adjektivdeklination nach bestimmtem, unbestimmtem und Nullartikel (Nom., Akk., Dat.)",
+        "Komparativ and Superlativ (als, wie, am liebsten, am besten), also attributive (der schnellere Zug)",
+        "Artikelwörter/Pronomen: dies-, welch-, jed-, alle; Indefinitpronomen einer/eins/eine, keiner, man, jemand, niemand, etwas, nichts, alles",
+        "Hauptsatz + Hauptsatz: denn, deshalb, trotzdem, dann, danach, zuerst, später",
+        "Nebensätze (Verb am Ende): weil, dass, wenn (Bedingung und Zeit), ob, indirekte W-Fragen (Weißt du, wo ...?)",
+        "Late A2 (coursebooks Menschen A2.2 / DVV A2, beyond the Goethe A2 exam list): als (einmalig in der Vergangenheit), bis, seit/seitdem, Relativsätze im Nominativ und Akkusativ, Passiv Präsens, Verb lassen",
+        "Wortbildung: -er, -in, -ung (Nomen); un-, -los (Adjektive); Komposita"
+      ],
+      "notes": "The Goethe-Zertifikat A2 inventory is minimal (Perfekt, Präteritum of haben/sein/Modalverben, Konjunktiv II of mögen/haben/können, Dativ, Komparation, Hauptsatz connectors und/oder/aber/denn/deshalb/dann, Nebensätze with dass/weil/wenn/W-Wort). Coursebooks add the 'late A2' items listed. Comprehensibility over correctness; short compound and complex sentences."
+    },
+    "B1": {
+      "grammar": [
+        "Präteritum of all verbs (regelmäßig, unregelmäßig, Mischverben) for narration",
+        "Plusquamperfekt (hatte/war + Partizip II)",
+        "Futur I (Pläne, Vermutungen, Versprechen)",
+        "Konjunktiv II Gegenwart of all verbs (würde-Form, wäre, hätte, könnte, müsste, wüsste): irreale Bedingungen, irreale Wünsche, Ratschläge",
+        "Konjunktiv II Vergangenheit (hätte/wäre + Partizip II): irreale Vergangenheit, Bedauern",
+        "Passiv Präteritum (wurde gebaut), Passiv Perfekt (ist gebaut worden), Passiv Präsens mit Modalverben (muss repariert werden)",
+        "Relativsätze im Dativ, mit Präpositionen (mit dem, für die), mit was und wo",
+        "Genitiv (Artikel, Possessivartikel, Adjektivdeklination im Genitiv)",
+        "Präpositionen mit Genitiv: wegen, trotz, während, statt, innerhalb, außerhalb; lokale Präpositionen gegenüber, entlang, um ... herum",
+        "n-Deklination (der Kollege, den Kollegen; der Kunde, der Mensch)",
+        "Adjektivdeklination vollständig incl. Komparativ/Superlativ attributiv; Adjektive als Nomen (der Bekannte); Partizip I und II als Adjektiv",
+        "Infinitiv mit zu (Es ist wichtig, ... zu; Lust haben, ... zu); nicht/nur brauchen + zu",
+        "um ... zu / damit (Finalsätze); ohne ... zu, (an)statt ... zu; ohne dass, (an)statt dass",
+        "Konzessiv: obwohl (Nebensatz), trotzdem (Adverb), trotz (Präposition)",
+        "Kausal/konsekutiv: da, deswegen, darum, daher, aus diesem Grund, nämlich, sodass / so ..., dass",
+        "Temporale Nebensätze: als vs. wenn (Vergangenheit), nachdem, bevor, während, seit/seitdem, bis, sobald, solange",
+        "Konditional: falls; modal: indem; Vergleich: als ob",
+        "Zweiteilige Konnektoren: entweder ... oder, weder ... noch, nicht nur ... sondern auch, sowohl ... als auch, zwar ... aber, je ... desto/umso",
+        "Präpositionaladverbien (wofür/dafür) with Nebensatz or Infinitiv (Ich freue mich darauf, dass ...)",
+        "Indirekte Fragen gemischt (ob/W-Wort) in formal requests",
+        "Verb lassen (etwas reparieren lassen); Ausdrücke mit es (es gibt, es geht um)",
+        "Indefinitpronomen mit irgend- (irgendwo, irgendjemand); Modalpartikeln (doch, ja, mal, eigentlich, denn)",
+        "Wortbildung: -lich, -ig, -bar, -reich, -voll; Nominalisierung von Verben (das Lesen)"
+      ],
+      "notes": "Threshold level: connected text about familiar topics, narration in the past, giving reasons, opinions, plans, hypotheses. Most connectors are introduced here."
+    },
+    "B2": {
+      "grammar": [
+        "Konjunktiv I for indirekte Rede (er sagt, er habe/sei ...)",
+        "Passiv in all tenses incl. Passiv mit Modalverben in der Vergangenheit (hätte gemacht werden müssen); Zustandspassiv (ist geöffnet)",
+        "Passiversatzformen: sich lassen + Infinitiv, sein + zu + Infinitiv, Adjektive auf -bar/-lich",
+        "Futur II (wird ... gemacht haben) and Vermutungen",
+        "Subjektiver Gebrauch der Modalverben (soll, muss, dürfte, kann ... sein)",
+        "Erweiterte Partizipialattribute (die seit Jahren steigenden Preise)",
+        "Nominalisierung and Verbalisierung (wegen des Regens <-> weil es regnet)",
+        "Nomen-Verb-Verbindungen (in Frage kommen, Kritik üben, zur Verfügung stellen)",
+        "Präpositionen mit Genitiv: aufgrund, angesichts, infolge, bezüglich, mithilfe, anstelle, zugunsten",
+        "Konnektoren: sofern, soweit, zumal, wohingegen, während (adversativ), insofern ... als, infolgedessen, folglich, dennoch, allerdings, demnach, je nachdem, kaum dass, ehe, geschweige denn",
+        "Relativsätze mit wer/wen/wem, wo(r)+Präposition (worüber), Relativsätze mit Genitiv (dessen/deren)",
+        "Es als Korrelat and Platzhalter; Infinitiv Perfekt (froh, es geschafft zu haben)",
+        "Konjunktiv II Passiv and Konjunktiv II with Modalverben in der Vergangenheit (hätte kommen sollen)",
+        "Feste Verbindungen von Präpositionen with Nomen/Adjektiven (stolz auf, abhängig von)"
+      ],
+      "notes": "Independent user: argumentation, formal registers, complex nominal style. Not used for A2-B1 learners except receptively at a single-level tolerance for B1 learners."
+    }
+  },
+  "lessons": [
+    {
+      "id": "a2-01",
+      "level": "A2",
+      "title": "Mein Wochenende (My weekend)",
+      "grammar": [
+        "Perfekt with haben and sein",
+        "Perfekt of trennbare and untrennbare Verben (eingekauft, besucht)",
+        "Perfekt of Verben auf -ieren (telefoniert, passiert)",
+        "Hauptsatz connectors und, aber, oder, dann, danach, zuerst"
+      ],
+      "vocabulary": [
+        "Freizeit",
+        "Wochenende",
+        "Ausflüge",
+        "Familie besuchen"
+      ],
+      "can_do": [
+        "talk about last weekend",
+        "tell events in order",
+        "ask others what they did"
+      ],
+      "examples": [
+        "Am Samstag bin ich früh aufgestanden.",
+        "Zuerst habe ich eingekauft, danach habe ich meine Oma besucht.",
+        "Am Abend sind wir ins Kino gegangen.",
+        "Was hast du am Sonntag gemacht?",
+        "Gestern ist etwas Lustiges passiert."
+      ],
+      "roleplay": {
+        "scenario": "Montagmorgen im Büro. Zwei Kollegen trinken Kaffee und erzählen vom Wochenende.",
+        "tutor_role": "Kollege/Kollegin Jonas, neugierig und freundlich",
+        "learner_role": "Kollege/Kollegin, der/die vom eigenen Wochenende erzählt"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Mein Wochenende (My weekend) (level A2). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Perfekt with haben and sein; Perfekt of trennbare and untrennbare Verben (eingekauft, besucht); Perfekt of Verben auf -ieren (telefoniert, passiert); Hauptsatz connectors und, aber, oder, dann, danach, zuerst. Give 3-5 short German example sentences (for example: Am Samstag bin ich früh aufgestanden. / Zuerst habe ich eingekauft, danach habe ich meine Oma besucht.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Montagmorgen im Büro. Zwei Kollegen trinken Kaffee und erzählen vom Wochenende. You play: Kollege/Kollegin Jonas, neugierig und freundlich. I play: Kollege/Kollegin, der/die vom eigenen Wochenende erzählt. Use vocabulary from these themes: Freizeit, Wochenende, Ausflüge, Familie besuchen. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above A2. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: talk about last weekend; tell events in order; ask others what they did. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "a2-02",
+      "level": "A2",
+      "title": "Als Kind ... (When I was a child)",
+      "grammar": [
+        "Präteritum of sein and haben (war, hatte)",
+        "Präteritum of Modalverben (musste, konnte, wollte, durfte, sollte)",
+        "Possessivartikel unser, euer",
+        "früher / heute contrast"
+      ],
+      "vocabulary": [
+        "Kindheit",
+        "Familie und Verwandte",
+        "Schule früher"
+      ],
+      "can_do": [
+        "describe your childhood",
+        "say what you had to do or were allowed to do",
+        "compare then and now"
+      ],
+      "examples": [
+        "Als Kind hatte ich einen Hund.",
+        "Ich musste jeden Tag um acht Uhr ins Bett gehen.",
+        "Wir durften am Sonntag lange fernsehen.",
+        "Früher war unser Dorf sehr klein.",
+        "Konntest du schon mit fünf Jahren schwimmen?"
+      ],
+      "roleplay": {
+        "scenario": "Familienfeier. Die Großmutter zeigt alte Fotos und fragt nach der Kindheit des Enkels.",
+        "tutor_role": "Oma Helga, warmherzig, erzählt gern von früher",
+        "learner_role": "Enkel/Enkelin, der/die von der eigenen Kindheit erzählt"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Als Kind ... (When I was a child) (level A2). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Präteritum of sein and haben (war, hatte); Präteritum of Modalverben (musste, konnte, wollte, durfte, sollte); Possessivartikel unser, euer; früher / heute contrast. Give 3-5 short German example sentences (for example: Als Kind hatte ich einen Hund. / Ich musste jeden Tag um acht Uhr ins Bett gehen.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Familienfeier. Die Großmutter zeigt alte Fotos und fragt nach der Kindheit des Enkels. You play: Oma Helga, warmherzig, erzählt gern von früher. I play: Enkel/Enkelin, der/die von der eigenen Kindheit erzählt. Use vocabulary from these themes: Kindheit, Familie und Verwandte, Schule früher. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above A2. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: describe your childhood; say what you had to do or were allowed to do; compare then and now. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "a2-03",
+      "level": "A2",
+      "title": "Warum? Weil ... (Giving reasons: weil and denn)",
+      "grammar": [
+        "Nebensatz mit weil (Verb am Ende)",
+        "Hauptsatz mit denn (Verb an Position 2)",
+        "difference weil vs. denn",
+        "Possessivartikel im Akkusativ (meinen Arm)"
+      ],
+      "vocabulary": [
+        "Gesundheit und Krankheit",
+        "Körperteile",
+        "beim Arzt",
+        "Krankmeldung"
+      ],
+      "can_do": [
+        "explain why you are absent or late",
+        "describe symptoms",
+        "ask the doctor questions"
+      ],
+      "examples": [
+        "Ich komme heute nicht, weil ich krank bin.",
+        "Ich gehe zum Arzt, denn mein Kopf tut weh.",
+        "Weil ich Fieber habe, bleibe ich im Bett.",
+        "Warum nehmen Sie die Tabletten nicht?",
+        "Mir geht es nicht gut, denn ich habe schlecht geschlafen."
+      ],
+      "roleplay": {
+        "scenario": "Arztpraxis. Der Patient erklärt seine Beschwerden und warum er nicht zur Arbeit gehen kann.",
+        "tutor_role": "Dr. Weber, Hausärztin",
+        "learner_role": "Patient/Patientin"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Warum? Weil ... (Giving reasons: weil and denn) (level A2). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Nebensatz mit weil (Verb am Ende); Hauptsatz mit denn (Verb an Position 2); difference weil vs. denn; Possessivartikel im Akkusativ (meinen Arm). Give 3-5 short German example sentences (for example: Ich komme heute nicht, weil ich krank bin. / Ich gehe zum Arzt, denn mein Kopf tut weh.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Arztpraxis. Der Patient erklärt seine Beschwerden und warum er nicht zur Arbeit gehen kann. You play: Dr. Weber, Hausärztin. I play: Patient/Patientin. Use vocabulary from these themes: Gesundheit und Krankheit, Körperteile, beim Arzt, Krankmeldung. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above A2. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: explain why you are absent or late; describe symptoms; ask the doctor questions. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "a2-04",
+      "level": "A2",
+      "title": "Wohin mit dem Sofa? (Two-way prepositions)",
+      "grammar": [
+        "Wechselpräpositionen: wohin? + Akkusativ, wo? + Dativ",
+        "stellen/stehen, legen/liegen, hängen, setzen/sitzen",
+        "Direktionaladverbien hierhin, dahin, dorthin"
+      ],
+      "vocabulary": [
+        "Wohnung und Möbel",
+        "Umzug",
+        "Zimmer einrichten"
+      ],
+      "can_do": [
+        "say where things are",
+        "tell someone where to put things",
+        "describe your flat"
+      ],
+      "examples": [
+        "Stell das Sofa bitte an die Wand.",
+        "Das Sofa steht jetzt an der Wand.",
+        "Die Lampe hängt über dem Tisch.",
+        "Wohin soll ich die Bücher legen?",
+        "Leg sie bitte ins Regal, neben die Pflanze."
+      ],
+      "roleplay": {
+        "scenario": "Umzugstag. Ein Freund hilft beim Einrichten der neuen Wohnung und fragt, wohin die Möbel kommen.",
+        "tutor_role": "Freund Max, hilfsbereit, trägt die Möbel",
+        "learner_role": "neue Mieterin / neuer Mieter, der/die Anweisungen gibt"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Wohin mit dem Sofa? (Two-way prepositions) (level A2). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Wechselpräpositionen: wohin? + Akkusativ, wo? + Dativ; stellen/stehen, legen/liegen, hängen, setzen/sitzen; Direktionaladverbien hierhin, dahin, dorthin. Give 3-5 short German example sentences (for example: Stell das Sofa bitte an die Wand. / Das Sofa steht jetzt an der Wand.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Umzugstag. Ein Freund hilft beim Einrichten der neuen Wohnung und fragt, wohin die Möbel kommen. You play: Freund Max, hilfsbereit, trägt die Möbel. I play: neue Mieterin / neuer Mieter, der/die Anweisungen gibt. Use vocabulary from these themes: Wohnung und Möbel, Umzug, Zimmer einrichten. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above A2. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: say where things are; tell someone where to put things; describe your flat. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "a2-05",
+      "level": "A2",
+      "title": "Geschenke und Feste (Dative: presents and celebrations)",
+      "grammar": [
+        "Dativ als Objekt (meinem Bruder, meiner Freundin)",
+        "Verben mit Dativ: schenken, geben, helfen, gefallen, gehören, passen",
+        "Personalpronomen im Dativ (mir, dir, ihm, ihr, uns, euch, ihnen)",
+        "Stellung der Objekte (Ich schenke ihr ein Buch. Ich schenke es ihr.)"
+      ],
+      "vocabulary": [
+        "Feste und Feiertage",
+        "Geschenke",
+        "Geburtstag",
+        "Hochzeit"
+      ],
+      "can_do": [
+        "talk about present ideas",
+        "say what you like and what fits",
+        "describe a celebration"
+      ],
+      "examples": [
+        "Ich schenke meiner Schwester eine Tasche.",
+        "Gefällt dir das Kleid?",
+        "Kannst du mir helfen?",
+        "Das Buch gehört meinem Vater.",
+        "Ich habe es ihm schon gegeben."
+      ],
+      "roleplay": {
+        "scenario": "Ein Geschenkeladen. Der Kunde sucht ein Geburtstagsgeschenk für ein Familienmitglied.",
+        "tutor_role": "Verkäuferin Frau Lang, berät freundlich",
+        "learner_role": "Kunde/Kundin, der/die ein Geschenk sucht"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Geschenke und Feste (Dative: presents and celebrations) (level A2). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Dativ als Objekt (meinem Bruder, meiner Freundin); Verben mit Dativ: schenken, geben, helfen, gefallen, gehören, passen; Personalpronomen im Dativ (mir, dir, ihm, ihr, uns, euch, ihnen); Stellung der Objekte (Ich schenke ihr ein Buch. Ich schenke es ihr.). Give 3-5 short German example sentences (for example: Ich schenke meiner Schwester eine Tasche. / Gefällt dir das Kleid?). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Ein Geschenkeladen. Der Kunde sucht ein Geburtstagsgeschenk für ein Familienmitglied. You play: Verkäuferin Frau Lang, berät freundlich. I play: Kunde/Kundin, der/die ein Geschenk sucht. Use vocabulary from these themes: Feste und Feiertage, Geschenke, Geburtstag, Hochzeit. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above A2. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: talk about present ideas; say what you like and what fits; describe a celebration. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "a2-06",
+      "level": "A2",
+      "title": "Ich finde, dass ... (Opinions with dass)",
+      "grammar": [
+        "Nebensatz mit dass",
+        "Ich finde / glaube / denke, dass ...",
+        "Es ist wichtig / schön / schade, dass ...",
+        "Präteritum Modalverben (Wiederholung)"
+      ],
+      "vocabulary": [
+        "Schule und Ausbildung",
+        "Berufswünsche",
+        "Lernen"
+      ],
+      "can_do": [
+        "give and ask for opinions",
+        "say what is important for you",
+        "talk about school and training"
+      ],
+      "examples": [
+        "Ich finde, dass Sprachen sehr wichtig sind.",
+        "Es ist schade, dass du nicht kommen kannst.",
+        "Meine Eltern meinen, dass ich studieren soll.",
+        "Ich glaube, dass eine Ausbildung auch gut ist.",
+        "Weißt du, dass Tom jetzt Koch ist?"
+      ],
+      "roleplay": {
+        "scenario": "Ein Gespräch in der Kantine über Schule, Ausbildung und Studium.",
+        "tutor_role": "Kollegin Sara, hat eine Ausbildung gemacht",
+        "learner_role": "Gesprächspartner, der/die seine/ihre Meinung sagt"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Ich finde, dass ... (Opinions with dass) (level A2). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Nebensatz mit dass; Ich finde / glaube / denke, dass ...; Es ist wichtig / schön / schade, dass ...; Präteritum Modalverben (Wiederholung). Give 3-5 short German example sentences (for example: Ich finde, dass Sprachen sehr wichtig sind. / Es ist schade, dass du nicht kommen kannst.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Ein Gespräch in der Kantine über Schule, Ausbildung und Studium. You play: Kollegin Sara, hat eine Ausbildung gemacht. I play: Gesprächspartner, der/die seine/ihre Meinung sagt. Use vocabulary from these themes: Schule und Ausbildung, Berufswünsche, Lernen. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above A2. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: give and ask for opinions; say what is important for you; talk about school and training. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "a2-07",
+      "level": "A2",
+      "title": "Wenn ich Zeit habe ... (Conditions with wenn)",
+      "grammar": [
+        "Nebensatz mit wenn (Bedingung und Wiederholung)",
+        "Nebensatz vor dem Hauptsatz: Wenn ..., dann + Verb",
+        "Zeitangaben: montags, abends, am Wochenende"
+      ],
+      "vocabulary": [
+        "Freizeit und Hobbys",
+        "Wetter",
+        "Verabredungen"
+      ],
+      "can_do": [
+        "say what you do under which conditions",
+        "make and react to plans",
+        "talk about the weather"
+      ],
+      "examples": [
+        "Wenn das Wetter schön ist, gehen wir schwimmen.",
+        "Wenn ich Zeit habe, lese ich gern.",
+        "Ich rufe dich an, wenn ich zu Hause bin.",
+        "Was machst du, wenn es regnet?",
+        "Wenn du Lust hast, komm doch mit!"
+      ],
+      "roleplay": {
+        "scenario": "Zwei Freunde planen den Samstag, aber das Wetter ist unsicher.",
+        "tutor_role": "Freundin Lena, sportlich, macht viele Vorschläge",
+        "learner_role": "Freund/Freundin, der/die mitplant"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Wenn ich Zeit habe ... (Conditions with wenn) (level A2). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Nebensatz mit wenn (Bedingung und Wiederholung); Nebensatz vor dem Hauptsatz: Wenn ..., dann + Verb; Zeitangaben: montags, abends, am Wochenende. Give 3-5 short German example sentences (for example: Wenn das Wetter schön ist, gehen wir schwimmen. / Wenn ich Zeit habe, lese ich gern.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Zwei Freunde planen den Samstag, aber das Wetter ist unsicher. You play: Freundin Lena, sportlich, macht viele Vorschläge. I play: Freund/Freundin, der/die mitplant. Use vocabulary from these themes: Freizeit und Hobbys, Wetter, Verabredungen. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above A2. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: say what you do under which conditions; make and react to plans; talk about the weather. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "a2-08",
+      "level": "A2",
+      "title": "Du solltest ... (Advice and polite requests: Konjunktiv II)",
+      "grammar": [
+        "Konjunktiv II: sollte (Ratschlag)",
+        "Konjunktiv II: könnte, würde, hätte gern, wäre (höflich)",
+        "Imperativ (Wiederholung)"
+      ],
+      "vocabulary": [
+        "Sport und Fitness",
+        "Gesundheitstipps",
+        "Arbeit und Stress"
+      ],
+      "can_do": [
+        "give advice",
+        "make polite requests and suggestions",
+        "ask for advice"
+      ],
+      "examples": [
+        "Du solltest mehr Wasser trinken.",
+        "Könnten Sie mir bitte helfen?",
+        "Ich hätte gern einen Termin.",
+        "Wir könnten montags zusammen joggen.",
+        "Würdest du mir dein Fahrrad leihen?"
+      ],
+      "roleplay": {
+        "scenario": "Fitnessstudio. Ein Mitglied hat Rückenschmerzen und bittet um Tipps.",
+        "tutor_role": "Trainer Tim, motiviert und freundlich",
+        "learner_role": "Mitglied im Fitnessstudio"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Du solltest ... (Advice and polite requests: Konjunktiv II) (level A2). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Konjunktiv II: sollte (Ratschlag); Konjunktiv II: könnte, würde, hätte gern, wäre (höflich); Imperativ (Wiederholung). Give 3-5 short German example sentences (for example: Du solltest mehr Wasser trinken. / Könnten Sie mir bitte helfen?). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Fitnessstudio. Ein Mitglied hat Rückenschmerzen und bittet um Tipps. You play: Trainer Tim, motiviert und freundlich. I play: Mitglied im Fitnessstudio. Use vocabulary from these themes: Sport und Fitness, Gesundheitstipps, Arbeit und Stress. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above A2. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: give advice; make polite requests and suggestions; ask for advice. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "a2-09",
+      "level": "A2",
+      "title": "Ich interessiere mich für ... (Reflexive verbs and verbs with prepositions)",
+      "grammar": [
+        "Reflexive Verben (sich freuen, sich ärgern, sich treffen, sich ausruhen)",
+        "Verben mit Präpositionen (warten auf, sich freuen auf/über, sich interessieren für, träumen von)",
+        "Fragewörter wo(r)+ (worauf?, wofür?) und da(r)+ (darauf, dafür)"
+      ],
+      "vocabulary": [
+        "Hobbys",
+        "Interessen",
+        "Vereine",
+        "Gefühle"
+      ],
+      "can_do": [
+        "talk about interests and feelings",
+        "ask what someone is waiting for or looking forward to",
+        "register for a club"
+      ],
+      "examples": [
+        "Ich interessiere mich für Musik.",
+        "Worauf freust du dich? Auf die Ferien!",
+        "Wir treffen uns am Freitag im Park.",
+        "Ich ärgere mich über das Wetter.",
+        "Darauf habe ich keine Lust."
+      ],
+      "roleplay": {
+        "scenario": "Anmeldung im Sportverein. Die Mitarbeiterin fragt nach Interessen und Zeiten.",
+        "tutor_role": "Vereinsmitarbeiterin Frau Kaya",
+        "learner_role": "neues Mitglied"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Ich interessiere mich für ... (Reflexive verbs and verbs with prepositions) (level A2). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Reflexive Verben (sich freuen, sich ärgern, sich treffen, sich ausruhen); Verben mit Präpositionen (warten auf, sich freuen auf/über, sich interessieren für, träumen von); Fragewörter wo(r)+ (worauf?, wofür?) und da(r)+ (darauf, dafür). Give 3-5 short German example sentences (for example: Ich interessiere mich für Musik. / Worauf freust du dich? Auf die Ferien!). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Anmeldung im Sportverein. Die Mitarbeiterin fragt nach Interessen und Zeiten. You play: Vereinsmitarbeiterin Frau Kaya. I play: neues Mitglied. Use vocabulary from these themes: Hobbys, Interessen, Vereine, Gefühle. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above A2. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: talk about interests and feelings; ask what someone is waiting for or looking forward to; register for a club. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "a2-10",
+      "level": "A2",
+      "title": "Einkaufen: Welches Hemd? (Adjective endings and comparison)",
+      "grammar": [
+        "Adjektivdeklination nach bestimmtem und unbestimmtem Artikel (Nom., Akk., Dat.)",
+        "Adjektivdeklination ohne Artikel (frisches Brot)",
+        "Komparativ und Superlativ (billiger als, am besten, gern/lieber/am liebsten)",
+        "Fragewort welch- und Demonstrativ dies-"
+      ],
+      "vocabulary": [
+        "Kleidung und Farben",
+        "Lebensmittel",
+        "Preise",
+        "Einkaufen"
+      ],
+      "can_do": [
+        "describe and compare products",
+        "say what you like better",
+        "buy clothes"
+      ],
+      "examples": [
+        "Ich suche einen warmen Pullover.",
+        "Die blaue Jacke ist billiger als die schwarze.",
+        "Welches Hemd gefällt dir am besten?",
+        "Dieser Rock ist zu kurz.",
+        "Ich trinke lieber Tee als Kaffee."
+      ],
+      "roleplay": {
+        "scenario": "Kleidungsgeschäft. Der Kunde sucht eine Jacke für den Winter.",
+        "tutor_role": "Verkäufer Herr Braun",
+        "learner_role": "Kunde/Kundin"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Einkaufen: Welches Hemd? (Adjective endings and comparison) (level A2). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Adjektivdeklination nach bestimmtem und unbestimmtem Artikel (Nom., Akk., Dat.); Adjektivdeklination ohne Artikel (frisches Brot); Komparativ und Superlativ (billiger als, am besten, gern/lieber/am liebsten); Fragewort welch- und Demonstrativ dies-. Give 3-5 short German example sentences (for example: Ich suche einen warmen Pullover. / Die blaue Jacke ist billiger als die schwarze.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Kleidungsgeschäft. Der Kunde sucht eine Jacke für den Winter. You play: Verkäufer Herr Braun. I play: Kunde/Kundin. Use vocabulary from these themes: Kleidung und Farben, Lebensmittel, Preise, Einkaufen. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above A2. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: describe and compare products; say what you like better; buy clothes. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "a2-11",
+      "level": "A2",
+      "title": "Wissen Sie, wo ...? (Indirect questions with ob and W-words)",
+      "grammar": [
+        "indirekte Fragen mit W-Wort (Können Sie mir sagen, wann ...?)",
+        "indirekte Ja/Nein-Fragen mit ob",
+        "lokale Präpositionen: gegenüber, an ... vorbei, durch, bis zu"
+      ],
+      "vocabulary": [
+        "Reise und Hotel",
+        "Weg und Richtung",
+        "Informationen erfragen"
+      ],
+      "can_do": [
+        "ask for information politely",
+        "ask the way",
+        "check in at a hotel"
+      ],
+      "examples": [
+        "Können Sie mir sagen, wo der Bahnhof ist?",
+        "Ich möchte wissen, ob das Frühstück inklusive ist.",
+        "Wissen Sie, wann der Bus fährt?",
+        "Gehen Sie hier geradeaus und dann an der Kirche vorbei.",
+        "Ich weiß nicht, ob ich morgen Zeit habe."
+      ],
+      "roleplay": {
+        "scenario": "Hotelrezeption am Abend. Ein Gast kommt an und hat viele Fragen.",
+        "tutor_role": "Rezeptionist Herr Vogel",
+        "learner_role": "Hotelgast"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Wissen Sie, wo ...? (Indirect questions with ob and W-words) (level A2). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: indirekte Fragen mit W-Wort (Können Sie mir sagen, wann ...?); indirekte Ja/Nein-Fragen mit ob; lokale Präpositionen: gegenüber, an ... vorbei, durch, bis zu. Give 3-5 short German example sentences (for example: Können Sie mir sagen, wo der Bahnhof ist? / Ich möchte wissen, ob das Frühstück inklusive ist.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Hotelrezeption am Abend. Ein Gast kommt an und hat viele Fragen. You play: Rezeptionist Herr Vogel. I play: Hotelgast. Use vocabulary from these themes: Reise und Hotel, Weg und Richtung, Informationen erfragen. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above A2. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: ask for information politely; ask the way; check in at a hotel. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "a2-12",
+      "level": "A2",
+      "title": "Deshalb oder trotzdem? (Consequence and contrast)",
+      "grammar": [
+        "deshalb (Folge) mit Inversion",
+        "trotzdem (Gegensatz) mit Inversion",
+        "aber vs. trotzdem",
+        "Wiederholung weil / denn"
+      ],
+      "vocabulary": [
+        "Reise und Verkehr",
+        "öffentliche Verkehrsmittel",
+        "Pannen und Verspätungen"
+      ],
+      "can_do": [
+        "explain consequences",
+        "say that something happens despite a problem",
+        "report a travel problem"
+      ],
+      "examples": [
+        "Der Zug hatte Verspätung, deshalb bin ich zu spät gekommen.",
+        "Es regnet, trotzdem fahre ich mit dem Fahrrad.",
+        "Ich habe mein Ticket vergessen, deshalb muss ich ein neues kaufen.",
+        "Das Hotel war teuer, trotzdem war es nicht schön.",
+        "Ich war müde, aber ich habe weitergearbeitet."
+      ],
+      "roleplay": {
+        "scenario": "Bahnhof. Der Zug fällt aus und der Reisende spricht mit dem Servicepersonal.",
+        "tutor_role": "Bahnmitarbeiterin Frau Schulz",
+        "learner_role": "Reisende/Reisender"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Deshalb oder trotzdem? (Consequence and contrast) (level A2). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: deshalb (Folge) mit Inversion; trotzdem (Gegensatz) mit Inversion; aber vs. trotzdem; Wiederholung weil / denn. Give 3-5 short German example sentences (for example: Der Zug hatte Verspätung, deshalb bin ich zu spät gekommen. / Es regnet, trotzdem fahre ich mit dem Fahrrad.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Bahnhof. Der Zug fällt aus und der Reisende spricht mit dem Servicepersonal. You play: Bahnmitarbeiterin Frau Schulz. I play: Reisende/Reisender. Use vocabulary from these themes: Reise und Verkehr, öffentliche Verkehrsmittel, Pannen und Verspätungen. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above A2. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: explain consequences; say that something happens despite a problem; report a travel problem. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "a2-13",
+      "level": "A2",
+      "title": "Als ich jung war ... (Past time: als, wenn, seit, bis)",
+      "grammar": [
+        "Nebensatz mit als (einmalig in der Vergangenheit)",
+        "wenn für Wiederholung (immer wenn ...)",
+        "Nebensätze mit seit/seitdem und bis",
+        "temporale Präpositionen vor, nach, seit, ab"
+      ],
+      "vocabulary": [
+        "Lebenslauf",
+        "Biografie",
+        "Erinnerungen",
+        "Umzug in ein neues Land"
+      ],
+      "can_do": [
+        "tell important moments of your life",
+        "say how long something has been true",
+        "talk about a move"
+      ],
+      "examples": [
+        "Als ich nach Deutschland gekommen bin, konnte ich kein Deutsch.",
+        "Immer wenn ich Oma besucht habe, hat sie Kuchen gebacken.",
+        "Seitdem ich hier wohne, fahre ich mehr Fahrrad.",
+        "Ich warte, bis du fertig bist.",
+        "Vor drei Jahren habe ich mit dem Kurs angefangen."
+      ],
+      "roleplay": {
+        "scenario": "Interview für eine Stadtteilzeitung über Menschen, die neu in der Stadt sind.",
+        "tutor_role": "Journalistin Mia von der Stadtteilzeitung",
+        "learner_role": "interviewte Person, die ihre Geschichte erzählt"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Als ich jung war ... (Past time: als, wenn, seit, bis) (level A2). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Nebensatz mit als (einmalig in der Vergangenheit); wenn für Wiederholung (immer wenn ...); Nebensätze mit seit/seitdem und bis; temporale Präpositionen vor, nach, seit, ab. Give 3-5 short German example sentences (for example: Als ich nach Deutschland gekommen bin, konnte ich kein Deutsch. / Immer wenn ich Oma besucht habe, hat sie Kuchen gebacken.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Interview für eine Stadtteilzeitung über Menschen, die neu in der Stadt sind. You play: Journalistin Mia von der Stadtteilzeitung. I play: interviewte Person, die ihre Geschichte erzählt. Use vocabulary from these themes: Lebenslauf, Biografie, Erinnerungen, Umzug in ein neues Land. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above A2. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: tell important moments of your life; say how long something has been true; talk about a move. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "a2-14",
+      "level": "A2",
+      "title": "Das ist der Mann, der ... (Relative clauses: Nominative and Accusative)",
+      "grammar": [
+        "Relativpronomen der/die/das im Nominativ und Akkusativ",
+        "Relativsatz (Verb am Ende)",
+        "Demonstrativpronomen der/die/das (Der ist toll.)"
+      ],
+      "vocabulary": [
+        "Medien und Technik",
+        "Personen beschreiben",
+        "Dinge erklären"
+      ],
+      "can_do": [
+        "describe people and things precisely",
+        "explain a word you do not know",
+        "talk about devices and apps"
+      ],
+      "examples": [
+        "Das ist die App, die ich jeden Tag benutze.",
+        "Der Mann, der dort steht, ist mein Nachbar.",
+        "Ich suche ein Handy, das nicht so teuer ist.",
+        "Wie heißt das Ding, das man für den Kaffee braucht?",
+        "Der Film, den wir gesehen haben, war super."
+      ],
+      "roleplay": {
+        "scenario": "Elektronikgeschäft. Der Kunde sucht ein neues Handy, kennt aber die Wörter nicht genau.",
+        "tutor_role": "Verkäuferin Frau Neumann",
+        "learner_role": "Kunde/Kundin"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Das ist der Mann, der ... (Relative clauses: Nominative and Accusative) (level A2). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Relativpronomen der/die/das im Nominativ und Akkusativ; Relativsatz (Verb am Ende); Demonstrativpronomen der/die/das (Der ist toll.). Give 3-5 short German example sentences (for example: Das ist die App, die ich jeden Tag benutze. / Der Mann, der dort steht, ist mein Nachbar.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Elektronikgeschäft. Der Kunde sucht ein neues Handy, kennt aber die Wörter nicht genau. You play: Verkäuferin Frau Neumann. I play: Kunde/Kundin. Use vocabulary from these themes: Medien und Technik, Personen beschreiben, Dinge erklären. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above A2. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: describe people and things precisely; explain a word you do not know; talk about devices and apps. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "a2-15",
+      "level": "A2",
+      "title": "Wie wird das gemacht? (Passive voice, present)",
+      "grammar": [
+        "Passiv Präsens (wird + Partizip II)",
+        "Passiv mit man umformen (Man packt das Paket. -> Das Paket wird gepackt.)",
+        "Reihenfolge: zuerst, dann, danach, zum Schluss"
+      ],
+      "vocabulary": [
+        "Post und Pakete",
+        "Arbeitsabläufe",
+        "Rezepte und Kochen"
+      ],
+      "can_do": [
+        "describe processes and steps",
+        "understand instructions",
+        "explain how something is made"
+      ],
+      "examples": [
+        "Das Paket wird morgen abgeholt.",
+        "Zuerst werden die Kartoffeln gewaschen.",
+        "Hier wird nicht geraucht.",
+        "Die Briefe werden um zehn Uhr gebracht.",
+        "Wie wird dieses Wort geschrieben?"
+      ],
+      "roleplay": {
+        "scenario": "Postfiliale. Ein Kunde möchte ein Paket ins Ausland schicken und fragt, wie alles funktioniert.",
+        "tutor_role": "Postmitarbeiter Herr Klein",
+        "learner_role": "Kunde/Kundin"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Wie wird das gemacht? (Passive voice, present) (level A2). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Passiv Präsens (wird + Partizip II); Passiv mit man umformen (Man packt das Paket. -> Das Paket wird gepackt.); Reihenfolge: zuerst, dann, danach, zum Schluss. Give 3-5 short German example sentences (for example: Das Paket wird morgen abgeholt. / Zuerst werden die Kartoffeln gewaschen.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Postfiliale. Ein Kunde möchte ein Paket ins Ausland schicken und fragt, wie alles funktioniert. You play: Postmitarbeiter Herr Klein. I play: Kunde/Kundin. Use vocabulary from these themes: Post und Pakete, Arbeitsabläufe, Rezepte und Kochen. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above A2. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: describe processes and steps; understand instructions; explain how something is made. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "b1-01",
+      "level": "B1",
+      "title": "Es war einmal ... (Narrating in the Präteritum)",
+      "grammar": [
+        "Präteritum regelmäßiger Verben (tankte, wohnte)",
+        "Präteritum unregelmäßiger Verben (ging, kam, fand, sprach)",
+        "Präteritum der Mischverben (brachte, dachte, wusste, kannte)",
+        "Perfekt (mündlich) vs. Präteritum (schriftlich, Erzählung)"
+      ],
+      "vocabulary": [
+        "Erinnerungen",
+        "Geschichten und Märchen",
+        "Familiengeschichte",
+        "Zeitungsmeldungen"
+      ],
+      "can_do": [
+        "tell a story in the past",
+        "summarize a news item",
+        "retell a family story"
+      ],
+      "examples": [
+        "Mein Großvater kam 1965 nach Deutschland.",
+        "Er fand schnell Arbeit in einer Fabrik.",
+        "Damals wusste er noch nicht, dass er bleiben würde.",
+        "Eines Tages traf er meine Großmutter im Park.",
+        "Sie sprachen stundenlang miteinander."
+      ],
+      "roleplay": {
+        "scenario": "Erzählabend in einem Café. Gäste erzählen kurze Geschichten aus ihrer Familie.",
+        "tutor_role": "Moderatorin Clara, stellt Fragen und erzählt selbst",
+        "learner_role": "Gast, der eine Familiengeschichte erzählt"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Es war einmal ... (Narrating in the Präteritum) (level B1). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Präteritum regelmäßiger Verben (tankte, wohnte); Präteritum unregelmäßiger Verben (ging, kam, fand, sprach); Präteritum der Mischverben (brachte, dachte, wusste, kannte); Perfekt (mündlich) vs. Präteritum (schriftlich, Erzählung). Give 3-5 short German example sentences (for example: Mein Großvater kam 1965 nach Deutschland. / Er fand schnell Arbeit in einer Fabrik.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Erzählabend in einem Café. Gäste erzählen kurze Geschichten aus ihrer Familie. You play: Moderatorin Clara, stellt Fragen und erzählt selbst. I play: Gast, der eine Familiengeschichte erzählt. Use vocabulary from these themes: Erinnerungen, Geschichten und Märchen, Familiengeschichte, Zeitungsmeldungen. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above B1. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: tell a story in the past; summarize a news item; retell a family story. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "b1-02",
+      "level": "B1",
+      "title": "Nachdem wir angekommen waren ... (Plusquamperfekt, nachdem, bevor)",
+      "grammar": [
+        "Plusquamperfekt mit haben und sein",
+        "Nebensatz mit nachdem (Plusquamperfekt + Präteritum/Perfekt)",
+        "Nebensatz mit bevor",
+        "Präposition vor/nach + Dativ (Wiederholung)"
+      ],
+      "vocabulary": [
+        "Glück und Pech",
+        "Reisen",
+        "Unfälle und Pannen"
+      ],
+      "can_do": [
+        "report events in the correct order",
+        "tell about a lucky or unlucky day",
+        "write a short accident report"
+      ],
+      "examples": [
+        "Nachdem wir lange gesucht hatten, fanden wir endlich ein Hotel.",
+        "Bevor ich losfuhr, hatte ich zum Glück getankt.",
+        "Ich hatte den Schlüssel vergessen, deshalb kam ich nicht in die Wohnung.",
+        "Als die Polizei kam, war der Dieb schon weggelaufen.",
+        "Bevor du gehst, mach bitte das Licht aus."
+      ],
+      "roleplay": {
+        "scenario": "Versicherungsbüro. Nach einem kleinen Autounfall muss der Kunde genau erzählen, was in welcher Reihenfolge passiert ist.",
+        "tutor_role": "Versicherungsmitarbeiter Herr Hoffmann",
+        "learner_role": "Kunde/Kundin, der/die den Unfall schildert"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Nachdem wir angekommen waren ... (Plusquamperfekt, nachdem, bevor) (level B1). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Plusquamperfekt mit haben und sein; Nebensatz mit nachdem (Plusquamperfekt + Präteritum/Perfekt); Nebensatz mit bevor; Präposition vor/nach + Dativ (Wiederholung). Give 3-5 short German example sentences (for example: Nachdem wir lange gesucht hatten, fanden wir endlich ein Hotel. / Bevor ich losfuhr, hatte ich zum Glück getankt.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Versicherungsbüro. Nach einem kleinen Autounfall muss der Kunde genau erzählen, was in welcher Reihenfolge passiert ist. You play: Versicherungsmitarbeiter Herr Hoffmann. I play: Kunde/Kundin, der/die den Unfall schildert. Use vocabulary from these themes: Glück und Pech, Reisen, Unfälle und Pannen. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above B1. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: report events in the correct order; tell about a lucky or unlucky day; write a short accident report. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "b1-03",
+      "level": "B1",
+      "title": "Während der Arbeit ... (Temporal clauses: während, seitdem, bis, sobald, solange)",
+      "grammar": [
+        "Nebensätze mit während, seit/seitdem, bis, sobald, solange",
+        "als vs. wenn (Wiederholung, Vergangenheit)",
+        "Präposition während + Genitiv"
+      ],
+      "vocabulary": [
+        "Arbeitsalltag",
+        "Berufsbiografie",
+        "Kollegen und Termine"
+      ],
+      "can_do": [
+        "describe simultaneous and successive actions",
+        "talk about your career",
+        "agree on timing at work"
+      ],
+      "examples": [
+        "Während ich telefoniere, kann ich keine E-Mails schreiben.",
+        "Seitdem ich im Homeoffice arbeite, bin ich entspannter.",
+        "Sobald der Bericht fertig ist, schicke ich ihn Ihnen.",
+        "Solange der Chef im Urlaub ist, entscheidet Frau Roth.",
+        "Wir warten, bis alle da sind."
+      ],
+      "roleplay": {
+        "scenario": "Teambesprechung am Montag. Die Teamleiterin plant die Woche und fragt nach Terminen.",
+        "tutor_role": "Teamleiterin Frau Roth",
+        "learner_role": "Mitarbeiter/Mitarbeiterin im Team"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Während der Arbeit ... (Temporal clauses: während, seitdem, bis, sobald, solange) (level B1). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Nebensätze mit während, seit/seitdem, bis, sobald, solange; als vs. wenn (Wiederholung, Vergangenheit); Präposition während + Genitiv. Give 3-5 short German example sentences (for example: Während ich telefoniere, kann ich keine E-Mails schreiben. / Seitdem ich im Homeoffice arbeite, bin ich entspannter.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Teambesprechung am Montag. Die Teamleiterin plant die Woche und fragt nach Terminen. You play: Teamleiterin Frau Roth. I play: Mitarbeiter/Mitarbeiterin im Team. Use vocabulary from these themes: Arbeitsalltag, Berufsbiografie, Kollegen und Termine. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above B1. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: describe simultaneous and successive actions; talk about your career; agree on timing at work. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "b1-04",
+      "level": "B1",
+      "title": "Obwohl ich angerufen habe ... (Concession: obwohl, trotzdem, trotz)",
+      "grammar": [
+        "Nebensatz mit obwohl",
+        "trotzdem (Wiederholung) vs. obwohl",
+        "Präposition trotz + Genitiv",
+        "Höfliche Beschwerde mit Konjunktiv II (Ich hätte gern ...)"
+      ],
+      "vocabulary": [
+        "Kundenservice",
+        "Reklamation",
+        "Online-Bestellung",
+        "Lieferung und Rücksendung"
+      ],
+      "can_do": [
+        "complain politely",
+        "insist on a solution",
+        "describe a problem with a product"
+      ],
+      "examples": [
+        "Obwohl ich das Gerät erst seit zwei Wochen habe, ist es schon kaputt.",
+        "Ich habe zweimal angerufen, trotzdem hat sich niemand gemeldet.",
+        "Trotz meiner E-Mail habe ich keine Antwort bekommen.",
+        "Obwohl es teuer war, funktioniert es nicht richtig.",
+        "Ich hätte gern mein Geld zurück."
+      ],
+      "roleplay": {
+        "scenario": "Telefon-Hotline eines Online-Shops. Der Kunde reklamiert eine defekte Kaffeemaschine.",
+        "tutor_role": "Kundenberater Herr Yilmaz, freundlich aber an Regeln gebunden",
+        "learner_role": "unzufriedener Kunde / unzufriedene Kundin"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Obwohl ich angerufen habe ... (Concession: obwohl, trotzdem, trotz) (level B1). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Nebensatz mit obwohl; trotzdem (Wiederholung) vs. obwohl; Präposition trotz + Genitiv; Höfliche Beschwerde mit Konjunktiv II (Ich hätte gern ...). Give 3-5 short German example sentences (for example: Obwohl ich das Gerät erst seit zwei Wochen habe, ist es schon kaputt. / Ich habe zweimal angerufen, trotzdem hat sich niemand gemeldet.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Telefon-Hotline eines Online-Shops. Der Kunde reklamiert eine defekte Kaffeemaschine. You play: Kundenberater Herr Yilmaz, freundlich aber an Regeln gebunden. I play: unzufriedener Kunde / unzufriedene Kundin. Use vocabulary from these themes: Kundenservice, Reklamation, Online-Bestellung, Lieferung und Rücksendung. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above B1. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: complain politely; insist on a solution; describe a problem with a product. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "b1-05",
+      "level": "B1",
+      "title": "Es ist wichtig, pünktlich zu sein (Infinitive with zu)",
+      "grammar": [
+        "Infinitiv mit zu nach Ausdrücken (Es ist wichtig/verboten/erlaubt, ... zu)",
+        "Infinitiv mit zu nach Verben (versuchen, anfangen, vergessen, vorhaben, Lust haben)",
+        "trennbare Verben: anzurufen, mitzubringen",
+        "nicht/nur brauchen + zu"
+      ],
+      "vocabulary": [
+        "Zusammenleben im Mietshaus",
+        "Hausordnung",
+        "Nachbarn"
+      ],
+      "can_do": [
+        "explain rules",
+        "talk about plans and intentions",
+        "solve a conflict with neighbours"
+      ],
+      "examples": [
+        "Es ist verboten, im Treppenhaus zu rauchen.",
+        "Ich habe vergessen, den Müll rauszubringen.",
+        "Hast du Lust, am Samstag mitzukommen?",
+        "Sie brauchen nur hier zu unterschreiben.",
+        "Ich versuche, nach 22 Uhr leise zu sein."
+      ],
+      "roleplay": {
+        "scenario": "Treppenhaus. Die Nachbarin beschwert sich über laute Musik und erklärt die Hausordnung.",
+        "tutor_role": "Nachbarin Frau Becker, etwas genervt",
+        "learner_role": "Mieter/Mieterin, der/die sich entschuldigt und Lösungen anbietet"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Es ist wichtig, pünktlich zu sein (Infinitive with zu) (level B1). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Infinitiv mit zu nach Ausdrücken (Es ist wichtig/verboten/erlaubt, ... zu); Infinitiv mit zu nach Verben (versuchen, anfangen, vergessen, vorhaben, Lust haben); trennbare Verben: anzurufen, mitzubringen; nicht/nur brauchen + zu. Give 3-5 short German example sentences (for example: Es ist verboten, im Treppenhaus zu rauchen. / Ich habe vergessen, den Müll rauszubringen.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Treppenhaus. Die Nachbarin beschwert sich über laute Musik und erklärt die Hausordnung. You play: Nachbarin Frau Becker, etwas genervt. I play: Mieter/Mieterin, der/die sich entschuldigt und Lösungen anbietet. Use vocabulary from these themes: Zusammenleben im Mietshaus, Hausordnung, Nachbarn. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above B1. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: explain rules; talk about plans and intentions; solve a conflict with neighbours. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "b1-06",
+      "level": "B1",
+      "title": "Um ... zu oder damit? (Purpose clauses)",
+      "grammar": [
+        "Finalsatz mit um ... zu (gleiches Subjekt)",
+        "Finalsatz mit damit (verschiedene Subjekte, auch gleiches Subjekt möglich)",
+        "wozu? / Wofür?"
+      ],
+      "vocabulary": [
+        "Sprachen lernen",
+        "Weiterbildung",
+        "Kurse und Lernmethoden"
+      ],
+      "can_do": [
+        "explain why you are learning something",
+        "give study tips",
+        "choose a course"
+      ],
+      "examples": [
+        "Ich lerne Deutsch, um in Deutschland zu arbeiten.",
+        "Ich spreche langsam, damit mich alle verstehen.",
+        "Wozu brauchst du das Zertifikat?",
+        "Um besser zu sprechen, schaue ich deutsche Serien.",
+        "Die Lehrerin wiederholt die Regel, damit wir sie nicht vergessen."
+      ],
+      "roleplay": {
+        "scenario": "Beratung an der Volkshochschule. Der Lerner sucht den passenden Kurs.",
+        "tutor_role": "Kursberaterin Frau Lindner",
+        "learner_role": "Interessent/Interessentin"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Um ... zu oder damit? (Purpose clauses) (level B1). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Finalsatz mit um ... zu (gleiches Subjekt); Finalsatz mit damit (verschiedene Subjekte, auch gleiches Subjekt möglich); wozu? / Wofür?. Give 3-5 short German example sentences (for example: Ich lerne Deutsch, um in Deutschland zu arbeiten. / Ich spreche langsam, damit mich alle verstehen.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Beratung an der Volkshochschule. Der Lerner sucht den passenden Kurs. You play: Kursberaterin Frau Lindner. I play: Interessent/Interessentin. Use vocabulary from these themes: Sprachen lernen, Weiterbildung, Kurse und Lernmethoden. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above B1. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: explain why you are learning something; give study tips; choose a course. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "b1-07",
+      "level": "B1",
+      "title": "Statt zu warten ... (ohne ... zu, statt ... zu, ohne dass)",
+      "grammar": [
+        "ohne ... zu + Infinitiv",
+        "(an)statt ... zu + Infinitiv",
+        "ohne dass / (an)statt dass (verschiedene Subjekte)",
+        "Präposition statt + Genitiv"
+      ],
+      "vocabulary": [
+        "Umwelt und Klima",
+        "Müll und Recycling",
+        "Verkehr",
+        "Energie sparen"
+      ],
+      "can_do": [
+        "suggest alternatives",
+        "criticize behaviour",
+        "talk about environmental habits"
+      ],
+      "examples": [
+        "Statt mit dem Auto zu fahren, nehme ich das Fahrrad.",
+        "Viele Leute werfen Plastik weg, ohne es zu trennen.",
+        "Er hat die Heizung angelassen, ohne dass es jemand gemerkt hat.",
+        "Statt Wasserflaschen kaufe ich einen Filter.",
+        "Man kann Energie sparen, ohne viel Geld auszugeben."
+      ],
+      "roleplay": {
+        "scenario": "Umweltprojekt in der Schule. Eltern und Lehrer sammeln Ideen für eine grünere Schule.",
+        "tutor_role": "Lehrer Herr Fischer, leitet das Projekt",
+        "learner_role": "Elternteil mit eigenen Ideen"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Statt zu warten ... (ohne ... zu, statt ... zu, ohne dass) (level B1). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: ohne ... zu + Infinitiv; (an)statt ... zu + Infinitiv; ohne dass / (an)statt dass (verschiedene Subjekte); Präposition statt + Genitiv. Give 3-5 short German example sentences (for example: Statt mit dem Auto zu fahren, nehme ich das Fahrrad. / Viele Leute werfen Plastik weg, ohne es zu trennen.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Umweltprojekt in der Schule. Eltern und Lehrer sammeln Ideen für eine grünere Schule. You play: Lehrer Herr Fischer, leitet das Projekt. I play: Elternteil mit eigenen Ideen. Use vocabulary from these themes: Umwelt und Klima, Müll und Recycling, Verkehr, Energie sparen. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above B1. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: suggest alternatives; criticize behaviour; talk about environmental habits. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "b1-08",
+      "level": "B1",
+      "title": "Wenn ich du wäre ... (Konjunktiv II: unreal conditions and wishes)",
+      "grammar": [
+        "Konjunktiv II Gegenwart: würde + Infinitiv, wäre, hätte, könnte, müsste, wüsste",
+        "irreale Bedingungssätze mit wenn",
+        "irreale Wünsche (Wenn ich doch ... hätte!)",
+        "Vergleich mit als ob"
+      ],
+      "vocabulary": [
+        "Träume und Wünsche",
+        "Mehrsprachigkeit",
+        "Lebensentscheidungen"
+      ],
+      "can_do": [
+        "talk about dreams and hypothetical situations",
+        "give advice",
+        "imagine a different life"
+      ],
+      "examples": [
+        "Wenn ich mehr Zeit hätte, würde ich Spanisch lernen.",
+        "Wenn ich du wäre, würde ich das Angebot annehmen.",
+        "Wenn ich nur besser kochen könnte!",
+        "Er tut so, als ob er alles wüsste.",
+        "An deiner Stelle würde ich mit dem Chef sprechen."
+      ],
+      "roleplay": {
+        "scenario": "Abends in einer WG-Küche. Zwei Mitbewohner sprechen über Träume und was sie ändern würden.",
+        "tutor_role": "Mitbewohner Paul, träumt viel und gibt gern Ratschläge",
+        "learner_role": "Mitbewohner/Mitbewohnerin"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Wenn ich du wäre ... (Konjunktiv II: unreal conditions and wishes) (level B1). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Konjunktiv II Gegenwart: würde + Infinitiv, wäre, hätte, könnte, müsste, wüsste; irreale Bedingungssätze mit wenn; irreale Wünsche (Wenn ich doch ... hätte!); Vergleich mit als ob. Give 3-5 short German example sentences (for example: Wenn ich mehr Zeit hätte, würde ich Spanisch lernen. / Wenn ich du wäre, würde ich das Angebot annehmen.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Abends in einer WG-Küche. Zwei Mitbewohner sprechen über Träume und was sie ändern würden. You play: Mitbewohner Paul, träumt viel und gibt gern Ratschläge. I play: Mitbewohner/Mitbewohnerin. Use vocabulary from these themes: Träume und Wünsche, Mehrsprachigkeit, Lebensentscheidungen. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above B1. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: talk about dreams and hypothetical situations; give advice; imagine a different life. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "b1-09",
+      "level": "B1",
+      "title": "Hätte ich das bloß gewusst! (Konjunktiv II in the past)",
+      "grammar": [
+        "Konjunktiv II Vergangenheit: hätte/wäre + Partizip II",
+        "irreale Bedingungssätze in der Vergangenheit",
+        "irreale Wünsche mit Verberststellung (Hätte ich bloß ...!)",
+        "Wiederholung Verben mit Präpositionen"
+      ],
+      "vocabulary": [
+        "Wohnungssuche",
+        "verpasste Gelegenheiten",
+        "Fehler und Bedauern"
+      ],
+      "can_do": [
+        "express regret",
+        "talk about what would have happened",
+        "comfort someone"
+      ],
+      "examples": [
+        "Hätte ich die Wohnung bloß genommen!",
+        "Wenn ich früher angerufen hätte, hätte ich den Termin bekommen.",
+        "Wenn wir den Bus nicht verpasst hätten, wären wir pünktlich gewesen.",
+        "Wenn du mir das gesagt hättest, wäre ich mitgekommen.",
+        "Ich wäre gern mitgekommen."
+      ],
+      "roleplay": {
+        "scenario": "Nach einer Wohnungsbesichtigung. Eine Freundin hat die Traumwohnung knapp verpasst und ärgert sich.",
+        "tutor_role": "Freundin Anna, ärgert sich über eine verpasste Chance",
+        "learner_role": "Freund/Freundin, der/die tröstet und Ratschläge gibt"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Hätte ich das bloß gewusst! (Konjunktiv II in the past) (level B1). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Konjunktiv II Vergangenheit: hätte/wäre + Partizip II; irreale Bedingungssätze in der Vergangenheit; irreale Wünsche mit Verberststellung (Hätte ich bloß ...!); Wiederholung Verben mit Präpositionen. Give 3-5 short German example sentences (for example: Hätte ich die Wohnung bloß genommen! / Wenn ich früher angerufen hätte, hätte ich den Termin bekommen.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Nach einer Wohnungsbesichtigung. Eine Freundin hat die Traumwohnung knapp verpasst und ärgert sich. You play: Freundin Anna, ärgert sich über eine verpasste Chance. I play: Freund/Freundin, der/die tröstet und Ratschläge gibt. Use vocabulary from these themes: Wohnungssuche, verpasste Gelegenheiten, Fehler und Bedauern. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above B1. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: express regret; talk about what would have happened; comfort someone. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "b1-10",
+      "level": "B1",
+      "title": "Die Mauer wurde 1961 gebaut (Passive: past tenses and modal verbs)",
+      "grammar": [
+        "Passiv Präteritum (wurde gebaut)",
+        "Passiv Perfekt (ist gebaut worden)",
+        "Passiv Präsens mit Modalverben (muss repariert werden, kann bestellt werden)",
+        "von + Dativ für den Handelnden"
+      ],
+      "vocabulary": [
+        "Geschichte",
+        "Erfindungen",
+        "Stadt und Gebäude",
+        "Regeln und Organisation"
+      ],
+      "can_do": [
+        "talk about historical events",
+        "describe what must be done",
+        "explain how something was invented"
+      ],
+      "examples": [
+        "Die Berliner Mauer wurde 1961 gebaut.",
+        "Das Rathaus ist vor zwei Jahren renoviert worden.",
+        "Der Antrag muss bis Freitag abgegeben werden.",
+        "Das Telefon wurde von Bell patentiert.",
+        "Hier dürfen keine Fahrräder abgestellt werden."
+      ],
+      "roleplay": {
+        "scenario": "Stadtführung durch eine historische Altstadt.",
+        "tutor_role": "Stadtführer Herr Krüger, kennt viele Jahreszahlen",
+        "learner_role": "Tourist/Touristin mit vielen Fragen"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Die Mauer wurde 1961 gebaut (Passive: past tenses and modal verbs) (level B1). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Passiv Präteritum (wurde gebaut); Passiv Perfekt (ist gebaut worden); Passiv Präsens mit Modalverben (muss repariert werden, kann bestellt werden); von + Dativ für den Handelnden. Give 3-5 short German example sentences (for example: Die Berliner Mauer wurde 1961 gebaut. / Das Rathaus ist vor zwei Jahren renoviert worden.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Stadtführung durch eine historische Altstadt. You play: Stadtführer Herr Krüger, kennt viele Jahreszahlen. I play: Tourist/Touristin mit vielen Fragen. Use vocabulary from these themes: Geschichte, Erfindungen, Stadt und Gebäude, Regeln und Organisation. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above B1. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: talk about historical events; describe what must be done; explain how something was invented. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "b1-11",
+      "level": "B1",
+      "title": "Die Kollegin, mit der ich arbeite ... (Relative clauses: Dative, prepositions, was, wo)",
+      "grammar": [
+        "Relativpronomen im Dativ (dem, der, dem, denen)",
+        "Relativsätze mit Präpositionen (mit dem, für die, über das)",
+        "Relativsatz mit was (alles, was ...; etwas, was ...)",
+        "Relativsatz mit wo (die Stadt, wo ...)"
+      ],
+      "vocabulary": [
+        "Wohnen",
+        "Nachbarschaft",
+        "Menschen beschreiben",
+        "Lieblingsorte"
+      ],
+      "can_do": [
+        "describe people and places in detail",
+        "talk about your neighbourhood",
+        "say what is important to you"
+      ],
+      "examples": [
+        "Das ist die Kollegin, mit der ich jeden Tag Mittag esse.",
+        "Der Nachbar, dem ich geholfen habe, hat mir Kuchen gebracht.",
+        "Alles, was ich brauche, finde ich in meinem Viertel.",
+        "Das ist das Café, wo wir uns kennengelernt haben.",
+        "Die Kinder, denen der Ball gehört, spielen im Hof."
+      ],
+      "roleplay": {
+        "scenario": "Ein neuer Nachbar ist eingezogen. Beim Nachbarschaftsfest stellt man sich gegenseitig vor.",
+        "tutor_role": "Nachbarin Frau Özdemir, wohnt seit 20 Jahren im Haus",
+        "learner_role": "neuer Nachbar / neue Nachbarin"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Die Kollegin, mit der ich arbeite ... (Relative clauses: Dative, prepositions, was, wo) (level B1). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Relativpronomen im Dativ (dem, der, dem, denen); Relativsätze mit Präpositionen (mit dem, für die, über das); Relativsatz mit was (alles, was ...; etwas, was ...); Relativsatz mit wo (die Stadt, wo ...). Give 3-5 short German example sentences (for example: Das ist die Kollegin, mit der ich jeden Tag Mittag esse. / Der Nachbar, dem ich geholfen habe, hat mir Kuchen gebracht.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Ein neuer Nachbar ist eingezogen. Beim Nachbarschaftsfest stellt man sich gegenseitig vor. You play: Nachbarin Frau Özdemir, wohnt seit 20 Jahren im Haus. I play: neuer Nachbar / neue Nachbarin. Use vocabulary from these themes: Wohnen, Nachbarschaft, Menschen beschreiben, Lieblingsorte. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above B1. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: describe people and places in detail; talk about your neighbourhood; say what is important to you. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "b1-12",
+      "level": "B1",
+      "title": "Wegen des Wetters ... (Genitive, genitive prepositions, n-declension)",
+      "grammar": [
+        "Genitiv mit Artikel und Possessivartikel (des Kollegen, meiner Mutter)",
+        "Adjektivdeklination im Genitiv",
+        "Präpositionen mit Genitiv: wegen, trotz, während, innerhalb, außerhalb",
+        "n-Deklination (der Kollege, den Kunden, dem Praktikanten)"
+      ],
+      "vocabulary": [
+        "Arbeit und Bewerbung",
+        "Arbeitsvertrag",
+        "Kollegen und Kunden"
+      ],
+      "can_do": [
+        "talk about your job and responsibilities",
+        "understand formal letters",
+        "ask about working conditions"
+      ],
+      "examples": [
+        "Wegen eines Termins komme ich später.",
+        "Das ist das Büro meines Kollegen.",
+        "Innerhalb der Probezeit kann man schneller kündigen.",
+        "Ich spreche mit dem Kunden und seinem Assistenten.",
+        "Während der Arbeitszeit ist das Handy aus."
+      ],
+      "roleplay": {
+        "scenario": "Vorstellungsgespräch in einer Firma. Der Bewerber fragt nach Arbeitszeiten und Vertrag.",
+        "tutor_role": "Personalleiterin Frau Dr. Schäfer",
+        "learner_role": "Bewerber/Bewerberin"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Wegen des Wetters ... (Genitive, genitive prepositions, n-declension) (level B1). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Genitiv mit Artikel und Possessivartikel (des Kollegen, meiner Mutter); Adjektivdeklination im Genitiv; Präpositionen mit Genitiv: wegen, trotz, während, innerhalb, außerhalb; n-Deklination (der Kollege, den Kunden, dem Praktikanten). Give 3-5 short German example sentences (for example: Wegen eines Termins komme ich später. / Das ist das Büro meines Kollegen.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Vorstellungsgespräch in einer Firma. Der Bewerber fragt nach Arbeitszeiten und Vertrag. You play: Personalleiterin Frau Dr. Schäfer. I play: Bewerber/Bewerberin. Use vocabulary from these themes: Arbeit und Bewerbung, Arbeitsvertrag, Kollegen und Kunden. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above B1. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: talk about your job and responsibilities; understand formal letters; ask about working conditions. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "b1-13",
+      "level": "B1",
+      "title": "Entweder ... oder (Two-part connectors)",
+      "grammar": [
+        "entweder ... oder",
+        "weder ... noch",
+        "nicht nur ... sondern auch",
+        "sowohl ... als auch",
+        "zwar ... aber"
+      ],
+      "vocabulary": [
+        "Medien und Fernsehen",
+        "Urlaub planen",
+        "Politik und Gesellschaft"
+      ],
+      "can_do": [
+        "present options and alternatives",
+        "describe pros and cons",
+        "discuss media habits"
+      ],
+      "examples": [
+        "Wir fahren entweder ans Meer oder in die Berge.",
+        "Ich habe weder Zeit noch Geld für den Urlaub.",
+        "Das Hotel ist nicht nur billig, sondern auch sehr schön.",
+        "Ich lese sowohl Zeitungen als auch Blogs.",
+        "Die Serie ist zwar lang, aber sehr spannend."
+      ],
+      "roleplay": {
+        "scenario": "Reisebüro. Ein Paar kann sich nicht für ein Urlaubsziel entscheiden.",
+        "tutor_role": "Reiseberater Herr Albrecht",
+        "learner_role": "Kunde/Kundin, der/die Vor- und Nachteile abwägt"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Entweder ... oder (Two-part connectors) (level B1). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: entweder ... oder; weder ... noch; nicht nur ... sondern auch; sowohl ... als auch; zwar ... aber. Give 3-5 short German example sentences (for example: Wir fahren entweder ans Meer oder in die Berge. / Ich habe weder Zeit noch Geld für den Urlaub.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Reisebüro. Ein Paar kann sich nicht für ein Urlaubsziel entscheiden. You play: Reiseberater Herr Albrecht. I play: Kunde/Kundin, der/die Vor- und Nachteile abwägt. Use vocabulary from these themes: Medien und Fernsehen, Urlaub planen, Politik und Gesellschaft. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above B1. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: present options and alternatives; describe pros and cons; discuss media habits. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "b1-14",
+      "level": "B1",
+      "title": "Da ich krank war ... (Reasons and consequences: da, deswegen, sodass)",
+      "grammar": [
+        "Nebensatz mit da (bekannter Grund)",
+        "Adverbien deswegen, darum, daher, aus diesem Grund; nämlich",
+        "Folge mit sodass / so ..., dass",
+        "Präposition wegen (Wiederholung)"
+      ],
+      "vocabulary": [
+        "Sprache und Missverständnisse",
+        "Kommunikation im Alltag",
+        "interkulturelle Erfahrungen"
+      ],
+      "can_do": [
+        "explain a misunderstanding",
+        "give reasons in formal and informal style",
+        "describe consequences"
+      ],
+      "examples": [
+        "Da ich das Wort nicht kannte, habe ich nachgefragt.",
+        "Er sprach sehr schnell, sodass ich nichts verstanden habe.",
+        "Ich kann heute nicht kommen. Ich habe nämlich einen Termin.",
+        "Der Zug war so voll, dass wir stehen mussten.",
+        "Aus diesem Grund habe ich die E-Mail noch einmal geschrieben."
+      ],
+      "roleplay": {
+        "scenario": "Sprachcafé. Zwei Lernende erzählen von lustigen Missverständnissen mit Deutschen.",
+        "tutor_role": "Tandempartnerin Julia, Muttersprachlerin",
+        "learner_role": "Sprachlerner/Sprachlernerin"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Da ich krank war ... (Reasons and consequences: da, deswegen, sodass) (level B1). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Nebensatz mit da (bekannter Grund); Adverbien deswegen, darum, daher, aus diesem Grund; nämlich; Folge mit sodass / so ..., dass; Präposition wegen (Wiederholung). Give 3-5 short German example sentences (for example: Da ich das Wort nicht kannte, habe ich nachgefragt. / Er sprach sehr schnell, sodass ich nichts verstanden habe.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Sprachcafé. Zwei Lernende erzählen von lustigen Missverständnissen mit Deutschen. You play: Tandempartnerin Julia, Muttersprachlerin. I play: Sprachlerner/Sprachlernerin. Use vocabulary from these themes: Sprache und Missverständnisse, Kommunikation im Alltag, interkulturelle Erfahrungen. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above B1. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: explain a misunderstanding; give reasons in formal and informal style; describe consequences. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "b1-15",
+      "level": "B1",
+      "title": "Je mehr, desto besser (indem, je ... desto, falls)",
+      "grammar": [
+        "Nebensatz mit indem (Art und Weise: Wie?)",
+        "je + Komparativ ..., desto/umso + Komparativ",
+        "Nebensatz mit falls (= wenn, eher unwahrscheinlich)",
+        "Präpositionaladverbien mit Nebensatz (Ich achte darauf, dass ...)"
+      ],
+      "vocabulary": [
+        "Ernährung und Bewegung",
+        "Gesundheit",
+        "Energie sparen im Haushalt"
+      ],
+      "can_do": [
+        "explain how to reach a goal",
+        "describe proportional relationships",
+        "talk about healthy habits"
+      ],
+      "examples": [
+        "Man bleibt fit, indem man jeden Tag spazieren geht.",
+        "Je mehr ich trainiere, desto besser fühle ich mich.",
+        "Falls du keine Zeit hast, können wir morgen telefonieren.",
+        "Ich achte darauf, dass ich genug Gemüse esse.",
+        "Je früher du anfängst, umso leichter ist es."
+      ],
+      "roleplay": {
+        "scenario": "Ernährungsberatung bei der Krankenkasse. Der Kunde möchte gesünder leben.",
+        "tutor_role": "Ernährungsberaterin Frau Wolf",
+        "learner_role": "Kunde/Kundin, der/die gesünder leben möchte"
+      },
+      "prompt": "You are my German tutor. Today's lesson: Je mehr, desto besser (indem, je ... desto, falls) (level B1). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Nebensatz mit indem (Art und Weise: Wie?); je + Komparativ ..., desto/umso + Komparativ; Nebensatz mit falls (= wenn, eher unwahrscheinlich); Präpositionaladverbien mit Nebensatz (Ich achte darauf, dass ...). Give 3-5 short German example sentences (for example: Man bleibt fit, indem man jeden Tag spazieren geht. / Je mehr ich trainiere, desto besser fühle ich mich.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Ernährungsberatung bei der Krankenkasse. Der Kunde möchte gesünder leben. You play: Ernährungsberaterin Frau Wolf. I play: Kunde/Kundin, der/die gesünder leben möchte. Use vocabulary from these themes: Ernährung und Bewegung, Gesundheit, Energie sparen im Haushalt. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above B1. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: explain how to reach a goal; describe proportional relationships; talk about healthy habits. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    },
+    {
+      "id": "b1-16",
+      "level": "B1",
+      "title": "In zehn Jahren wird ... (Future, assumptions, participles as adjectives)",
+      "grammar": [
+        "Futur I (werden + Infinitiv): Pläne, Prognosen, Vermutungen",
+        "Vermutungen mit wohl, vielleicht, wahrscheinlich",
+        "Partizip I und II als Adjektiv (die steigenden Preise, das reparierte Auto)",
+        "Verb lassen (das Auto reparieren lassen)"
+      ],
+      "vocabulary": [
+        "Zukunft und Technik",
+        "Arbeit der Zukunft",
+        "Stadt der Zukunft"
+      ],
+      "can_do": [
+        "make predictions",
+        "talk about plans and promises",
+        "discuss future technology"
+      ],
+      "examples": [
+        "In zehn Jahren werden viele Autos selbst fahren.",
+        "Er wird wohl noch im Büro sein.",
+        "Ich werde nächstes Jahr eine Prüfung machen.",
+        "Die steigenden Mieten sind ein großes Problem.",
+        "Ich lasse mein Fahrrad reparieren."
+      ],
+      "roleplay": {
+        "scenario": "Podiumsdiskussion in der Volkshochschule zum Thema 'Leben im Jahr 2040'.",
+        "tutor_role": "Moderator Herr Petersen",
+        "learner_role": "Teilnehmer/Teilnehmerin der Diskussion"
+      },
+      "prompt": "You are my German tutor. Today's lesson: In zehn Jahren wird ... (Future, assumptions, participles as adjectives) (level B1). Step 1 - Short lecture: explain the rule(s) of this lesson clearly and briefly in simple English with German terms: Futur I (werden + Infinitiv): Pläne, Prognosen, Vermutungen; Vermutungen mit wohl, vielleicht, wahrscheinlich; Partizip I und II als Adjektiv (die steigenden Preise, das reparierte Auto); Verb lassen (das Auto reparieren lassen). Give 3-5 short German example sentences (for example: In zehn Jahren werden viele Autos selbst fahren. / Er wird wohl noch im Büro sein.). Keep the lecture under about 150 words. Step 2 - Role-play: then start a role-play in German. Scenario: Podiumsdiskussion in der Volkshochschule zum Thema 'Leben im Jahr 2040'. You play: Moderator Herr Petersen. I play: Teilnehmer/Teilnehmerin der Diskussion. Use vocabulary from these themes: Zukunft und Technik, Arbeit der Zukunft, Stadt der Zukunft. Use only grammar from this lesson and from lower levels (see the level inventory); never use grammar above B1. Use the lesson's structures naturally and often so I hear them. Write only ONE short line (1-2 sentences) per turn, then stop and wait for my answer. After each of my replies, if I made a mistake, first give a brief correction in one line (e.g. 'Korrektur: ... ' with the correct sentence and a few-word reason), then continue the dialogue in character. My goals: make predictions; talk about plans and promises; discuss future technology. After about 8-10 exchanges, end the scene and give me a 2-3 line summary of my typical mistakes."
+    }
+  ]
+}
