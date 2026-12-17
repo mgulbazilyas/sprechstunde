@@ -594,6 +594,14 @@ async function init() {
   $("#autoDelay").onchange = (e) => { prefs.autoDelay = e.target.value; savePrefs(); };
 
   $("#newChat").onclick = newSession;
+
+  // phone: sidebar slides in from the left; any choice in it closes it again
+  const closeNav = () => document.body.classList.remove("nav-open");
+  $("#menuBtn").onclick = () => document.body.classList.toggle("nav-open");
+  $("#backdrop").onclick = closeNav;
+  $("#sidebar").addEventListener("click", (e) => {
+    if (e.target.closest(".session, button") && !e.target.closest(".del")) closeNav();
+  });
   $("#send").onclick = () => send();
   $("#mic").onclick = () => (state.live ? stopMic() : startMic());
   document.querySelectorAll(".modes button").forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));

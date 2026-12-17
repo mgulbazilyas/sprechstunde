@@ -120,6 +120,8 @@ dialog { border: 0; border-radius: 14px; padding: 0; width: min(720px, 92vw); ma
 .lesson small { display: block; color: var(--muted); }
 .lesson:hover { border-color: var(--accent); }
 
+#menuBtn, #backdrop { display: none; }
+
 /* exercises dialog */
 .ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; padding: 0 18px 18px; }
 .ex-card { text-align: left; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
@@ -134,3 +136,47 @@ dialog { border: 0; border-radius: 14px; padding: 0; width: min(720px, 92vw); ma
 .topic { display: flex; gap: 10px; width: 100%; text-align: left; margin-bottom: 6px; padding: 8px 12px; align-items: baseline; }
 .topic .rank { color: var(--accent); font-weight: 700; min-width: 22px; }
 .topic small { display: block; color: var(--muted); }
+
+/* ---------------------------------------------------------------- phone layout */
+@media (max-width: 760px) {
+  body { height: 100dvh; }
+  #sidebar { position: fixed; inset: 0 auto 0 0; width: 82vw; max-width: 300px; z-index: 40; transform: translateX(-100%); transition: transform .2s ease; }
+  body.nav-open #sidebar { transform: none; box-shadow: 4px 0 24px rgba(0,0,0,.3); }
+  #backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 39; }
+  body.nav-open #backdrop { display: block; }
+  .session .del { visibility: visible; }
+
+  header { flex-wrap: wrap; gap: 8px; padding: 8px 10px; }
+  #menuBtn { display: block; font-size: 20px; padding: 4px 10px; }
+  #title { flex: 1 1 calc(100% - 60px); font-size: 15px; }
+  .modes { order: 3; flex: 1 1 auto; }
+  .modes button { flex: 1; padding: 6px 4px; white-space: nowrap; font-size: 14px; }
+  #voiceToggle, #rate { order: 4; font-size: 13px; padding: 5px 6px; white-space: nowrap; }
+
+  #messages { padding: 12px 10px; }
+  .msg, .lesson-card { max-width: 94%; }
+  .msg.assistant { max-width: 100%; }
+  .msg.assistant table { display: block; overflow-x: auto; font-size: 13px; }
+  .msg.assistant th, .msg.assistant td { padding: 3px 6px; }
+
+  #composer { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+  #tentative { padding: 0 4px 4px; }
+  .input-row { gap: 6px; }
+  textarea { font-size: 16px; padding: 8px 10px; } /* 16px stops iOS zooming in */
+  #mic { width: 44px; height: 44px; flex: none; }
+  #send { height: 44px; padding: 6px 10px; }
+  .options { padding-left: 0; flex-wrap: wrap; row-gap: 4px; }
+  #status { margin-left: 0; width: 100%; }
+
+  dialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+  #explain { width: 100vw; max-height: 100dvh; }
+  .ex-grid { grid-template-columns: 1fr 1fr; padding: 0 10px 14px; }
+  .ex-card { padding: 8px; }
+  .ex-card small { font-size: 12px; }
+  #topicList, #lessonList { padding: 0 10px 14px; }
+  .topic-own { padding: 10px 10px 0; }
+  .topic-own input { font-size: 16px; }
+  .explain-in { padding: 10px 10px; }
+  #explainOut { margin: 10px; }
+  .hint { margin: 8px 10px; }
+}
