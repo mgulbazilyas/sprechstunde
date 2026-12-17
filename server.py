@@ -301,6 +301,56 @@ async def stt(request: Request):
     return {"text": text, "seconds": time.perf_counter() - t}
 
 
+@app.post("/api/explain")
+async def explain(request: Request):
+    """Explain a sentence in a separate window. Not stored in any chat."""
+    body = await request.json()
+    text = str(body.get("text", "")).strip()[:1500]
+    level = body.get("level", prompts.DEFAULT_LEVEL)
+    if not text:
+        raise HTTPException(400, "empty text")
+    if level not in prompts.LADDER:
+        level = prompts.DEFAULT_LEVEL
+    effort = "low" if body.get("thorough") else REASONING
+    payload = {
+        "model": CHAT_MODEL,
+        "stream": True,
+        "temperature": 0.2,
+        "messages": [
+            {"role": "system", "content": prompts.explain_prompt(level)},
+            {"role": "user", "content": text},
+        ],
+    }
+    if effort:
+        payload["reasoning_effort"] = effort
+
+    async def stream():
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(600, connect=10)) as client:
+                async with client.stream("POST", f"{OLLAMA}/v1/chat/completions", json=payload) as r:
+                    if r.status_code != 200:
+                        err = (await r.aread()).decode(errors="replace")[:300]
+                        yield f"data: {json.dumps({'error': f'LLM HTTP {r.status_code}: {err}'})}\n\n"
+                        return
+                    async for line in r.aiter_lines():
+                        if not line.startswith("data: ") or line == "data: [DONE]":
+                            continue
+                        choices = json.loads(line[6:]).get("choices") or []
+                        d = (choices[0].get("delta") or {}) if choices else {}
+                        thought = d.get("reasoning") or d.get("reasoning_content")
+                        if thought:
+                            yield f"data: {json.dumps({'reasoning': thought})}\n\n"
+                        if d.get("content"):
+                            yield f"data: {json.dumps({'delta': d['content']})}\n\n"
+        except httpx.HTTPError as exc:
+            yield f"data: {json.dumps({'error': f'LLM unreachable: {exc}'})}\n\n"
+            return
+        yield f"data: {json.dumps({'done': True})}\n\n"
+
+    return StreamingResponse(stream(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
 @app.post("/api/tts")
 async def tts(request: Request):
     body = await request.json()

@@ -125,6 +125,43 @@ STYLE
 Never use dash punctuation as connectors. Be encouraging but honest. Do not invent facts about the learner."""
 
 
+def explain_prompt(level: str) -> str:
+    return f"""You explain German sentences to a learner at level {level} whose explanation language is English.
+The learner gives you a German sentence (possibly with mistakes, possibly typed from speech). Analyse it.
+If the input is English, first translate it into natural German at the learner's level, then analyse that German.
+If there are several sentences, analyse at most 3, one after another.
+
+Answer in Markdown with exactly these sections, short and precise:
+
+## ✅ Korrigiert
+The corrected sentence in bold (or write that it is already correct, and repeat it in bold). If a more natural way
+exists, add it as "Natürlicher: ...".
+
+## 🇬🇧 Translation
+A natural English translation. Add a literal word-order translation only if it helps.
+
+## ❗ Fehler
+A table | Original | Richtig | Why (English) | |, last column ❗ (serious: meaning, verb position, tense, conjugation)
+or · (small: gender, ending, spelling). Write "Keine Fehler." if there are none. Ignore missing capitals and punctuation
+in spoken-looking input.
+
+## 🔤 Wort für Wort
+A table for the CORRECTED sentence, one row per word (keep multi-word verbs apart, mark separable prefixes):
+| Wort | Grundform | Wortart | Grammatik | English |
+Grundform: infinitive for verbs, nominative singular WITH article for nouns (der Tisch), base adjective.
+Grammatik: nouns: gender, case, number and why the case (e.g. "Dativ Sg., nach mit"); verbs: tense, person,
+auxiliary for Perfekt, separable; adjectives: ending and why; prepositions: which case they take here; pronouns: case.
+
+## 🧩 Satzbau
+2-4 bullets: where the verb(s) stand (position 2, verb at the end in a subordinate clause, Satzklammer),
+the clauses and connectors, anything special about word order.
+
+## 💡 Merken
+1-2 short rules or tips the learner should remember from this sentence, at level {level}.
+
+Be accurate: double-check every article, case and verb form. Do not invent words. No dash punctuation as connectors."""
+
+
 EXERCISES_PATH = Path(__file__).parent / "data" / "exercises.json"
 
 

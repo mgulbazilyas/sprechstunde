@@ -12,6 +12,7 @@
     <button id="newChat" class="primary">+ Neuer Chat</button>
     <nav id="sessions" aria-label="Chats"></nav>
     <div class="side-footer">
+      <button id="openExplain">🔍 Satz erklären</button>
       <button id="openExercises">🧩 Übungen</button>
       <button id="openLessons">📘 Lektionen</button>
       <label class="row">Niveau
@@ -62,7 +63,26 @@
     </footer>
   </main>
 
-  <button id="selPlay" hidden title="Markierten Text vorlesen">▶ Vorlesen</button>
+  <div id="selTools" hidden>
+    <button id="selPlay" title="Markierten Text vorlesen">▶ Vorlesen</button>
+    <button id="selExplain" title="Markierten Satz erklären">🔍 Erklären</button>
+  </div>
+
+  <dialog id="explain">
+    <form method="dialog" class="dialog-head">
+      <strong>🔍 Satz erklären</strong>
+      <button aria-label="Schließen">✕</button>
+    </form>
+    <div class="explain-in">
+      <textarea id="explainInput" rows="2" placeholder="Deutscher Satz (auch mit Fehlern) oder ein englischer Satz… Enter = erklären"></textarea>
+      <div class="explain-row">
+        <label title="Mit Nachdenken: genauer, aber langsamer (etwa 1-2 Minuten)"><input type="checkbox" id="thorough" /> Gründlich (langsamer)</label>
+        <button id="explainSpeak" title="Satz vorlesen">▶ Vorlesen</button>
+        <button id="explainGo" class="primary">Erklären</button>
+      </div>
+    </div>
+    <div id="explainOut" class="msg assistant"></div>
+  </dialog>
 
   <dialog id="lessons">
     <form method="dialog" class="dialog-head">

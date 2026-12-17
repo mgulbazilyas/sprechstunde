@@ -495,6 +495,74 @@ function renderExercises() {
   showExerciseStep(1);
 }
 
+// ------------------------------------------------------------------ explain a sentence
+let explainAbort = null;
+
+function openExplain(text, run) {
+  const dlg = $("#explain");
+  if (!dlg.open) dlg.showModal();
+  if (text) $("#explainInput").value = text;
+  $("#explainInput").focus();
+  if (run && text) runExplain();
+}
+
+async function runExplain() {
+  const text = $("#explainInput").value.trim();
+  if (!text) return;
+  explainAbort?.abort();
+  explainAbort = new AbortController();
+  const out = $("#explainOut");
+  out.replaceChildren();
+  out.classList.add("typing");
+  const answer = el("div", "answer");
+  out.append(answer);
+  let box = null, full = "", since = performance.now();
+  const clock = () => {
+    const sec = Math.round((performance.now() - since) / 1000);
+    return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+  };
+  try {
+    const r = await fetch("/api/explain", {
+      method: "POST", headers: { "Content-Type": "application/json" }, signal: explainAbort.signal,
+      body: JSON.stringify({ text, level: state.current?.level, thorough: $("#thorough").checked }),
+    });
+    if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const line = buf.slice(0, i).replace(/^data: /, "");
+        buf = buf.slice(i + 2);
+        if (!line) continue;
+        const ev = JSON.parse(line);
+        if (ev.error) throw new Error(ev.error);
+        if (ev.reasoning) {
+          if (!box) { box = thinkingBox("", true); out.prepend(box); since = performance.now(); }
+          const t = box.querySelector(".think-text");
+          t.textContent += ev.reasoning;
+          t.scrollTop = t.scrollHeight;
+          if (!full) box.querySelector("summary").textContent = `🤔 Lena denkt nach… ${clock()}`;
+        }
+        if (ev.delta) {
+          if (box && !full) { box.open = false; box.querySelector("summary").textContent = `🤔 Denkprozess (${clock()})`; }
+          full += ev.delta;
+          renderReply(answer, full);
+        }
+      }
+    }
+    if (!out.querySelector(".say")) addSayButton(out);
+  } catch (e) {
+    if (e.name !== "AbortError") out.append(el("div", "msg error", "Fehler: " + e.message));
+  } finally {
+    out.classList.remove("typing");
+  }
+}
+
 function renderLessons() {
   const list = $("#lessonList");
   list.replaceChildren();
@@ -545,36 +613,55 @@ async function init() {
   };
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && playing) stopSpeaking(); });
 
-  // ▶ button over any selected text
-  const selBtn = $("#selPlay");
+  // ▶ Vorlesen / 🔍 Erklären over any selected text (also inside open dialogs)
+  const tools = $("#selTools"), selBtn = $("#selPlay");
+  const busyPlaying = () => selBtn.classList.contains("on");
   const resetSel = () => { selBtn.textContent = "▶ Vorlesen"; selBtn.classList.remove("on"); };
+  const hideTools = () => { if (!busyPlaying()) tools.hidden = true; };
   const showSelButton = () => {
     const sel = window.getSelection();
     const text = sel && !sel.isCollapsed ? sel.toString().trim() : "";
-    if (!text || !/[a-zA-ZäöüÄÖÜß]/.test(text) || selBtn.classList.contains("on")) {
-      if (!selBtn.classList.contains("on")) selBtn.hidden = true;
-      return;
-    }
+    if (!text || !/[a-zA-ZäöüÄÖÜß]/.test(text) || busyPlaying()) return hideTools();
+    if (sel.anchorNode && sel.anchorNode.parentElement?.closest("textarea, input")) return hideTools();
+    const host = document.querySelector("dialog[open]") || document.body; // a modal dialog covers the page
+    if (tools.parentElement !== host) host.append(tools);
     const r = sel.getRangeAt(0).getBoundingClientRect();
-    selBtn.style.left = `${Math.max(8, Math.min(window.innerWidth - 120, r.left + r.width / 2 - 50))}px`;
-    selBtn.style.top = `${r.top > 48 ? r.top - 40 : r.bottom + 8}px`;
-    selBtn.dataset.text = text;
-    selBtn.hidden = false;
+    tools.style.left = `${Math.max(8, Math.min(window.innerWidth - 230, r.left + r.width / 2 - 110))}px`;
+    tools.style.top = `${r.top > 48 ? r.top - 40 : r.bottom + 8}px`;
+    tools.dataset.text = text;
+    tools.hidden = false;
   };
   document.addEventListener("mouseup", () => setTimeout(showSelButton, 10));
   document.addEventListener("keyup", (e) => e.shiftKey && showSelButton());
   document.addEventListener("selectionchange", () => {
     const sel = window.getSelection();
-    if ((!sel || sel.isCollapsed) && !selBtn.classList.contains("on")) selBtn.hidden = true;
+    if (!sel || sel.isCollapsed) hideTools();
   });
-  $("#messages").addEventListener("scroll", () => { if (!selBtn.classList.contains("on")) selBtn.hidden = true; });
-  selBtn.addEventListener("mousedown", (e) => e.preventDefault()); // keep the selection
+  document.addEventListener("scroll", hideTools, true);
+  tools.addEventListener("mousedown", (e) => e.preventDefault()); // keep the selection
   selBtn.onclick = () => {
-    if (selBtn.classList.contains("on")) { stopSpeaking(); selBtn.hidden = true; return; }
-    speakAll(selBtn.dataset.text, () => { resetSel(); selBtn.hidden = true; });
+    if (busyPlaying()) { stopSpeaking(); tools.hidden = true; return; }
+    speakAll(tools.dataset.text, () => { resetSel(); tools.hidden = true; });
     selBtn.textContent = "⏹ Stopp";
     selBtn.classList.add("on");
   };
+  $("#selExplain").onclick = () => {
+    const text = tools.dataset.text;
+    tools.hidden = true;
+    window.getSelection()?.removeAllRanges();
+    openExplain(text, true);
+  };
+
+  // 🔍 Satz erklären window
+  $("#openExplain").onclick = () => openExplain($("#input").value.trim(), false);
+  $("#explainGo").onclick = () => runExplain();
+  $("#explainInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); runExplain(); }
+  });
+  $("#explainSpeak").onclick = () => speakAll($("#explainInput").value);
+  $("#thorough").checked = !!prefs.thorough;
+  $("#thorough").onchange = (e) => { prefs.thorough = e.target.checked; savePrefs(); };
+  $("#explain").addEventListener("close", () => explainAbort?.abort());
 
   $("#openExercises").onclick = async () => {
     state.config = await api("/api/config");
