@@ -193,7 +193,10 @@ async def chat(sid: str, request: Request):
     body = await request.json()
     lesson_id = body.get("lesson_id")
     exercise_id = body.get("exercise_id")
+    effort = REASONING
     if exercise_id:
+        ex = next((e for e in prompts.exercises()["exercises"] if e["id"] == exercise_id), {})
+        effort = ex.get("reasoning_effort", REASONING)  # e.g. long word lists think a little for accuracy
         built = prompts.exercise_request(exercise_id, body.get("topic_id"), str(body.get("topic_text") or ""),
                                          session["level"])
         if not built:
@@ -222,11 +225,12 @@ async def chat(sid: str, request: Request):
 
     async def stream():
         parts: list[str] = []
+        thinking: list[str] = []
         try:
             async with httpx.AsyncClient(timeout=httpx.Timeout(300, connect=10)) as client:
                 payload = {"model": CHAT_MODEL, "messages": msgs, "stream": True, "temperature": 0.7}
-                if REASONING:
-                    payload["reasoning_effort"] = REASONING
+                if effort:
+                    payload["reasoning_effort"] = effort
                 async with client.stream("POST", f"{OLLAMA}/v1/chat/completions", json=payload) as r:
                     if r.status_code != 200:
                         err = (await r.aread()).decode(errors="replace")[:300]
@@ -237,19 +241,26 @@ async def chat(sid: str, request: Request):
                             continue
                         chunk = json.loads(line[6:])
                         choices = chunk.get("choices") or []
-                        delta = (choices[0].get("delta") or {}).get("content") if choices else None
+                        d = (choices[0].get("delta") or {}) if choices else {}
+                        delta = d.get("content")
+                        thought = d.get("reasoning") or d.get("reasoning_content")
+                        if thought:  # the model's thinking, shown in a collapsible box
+                            thinking.append(thought)
+                            yield f"data: {json.dumps({'reasoning': thought})}\n\n"
                         if delta:
                             parts.append(delta)
                             yield f"data: {json.dumps({'delta': delta})}\n\n"
         except (httpx.HTTPError, asyncio.CancelledError) as exc:
             if parts:  # keep what arrived
-                add_message(sid, "assistant", "".join(parts).strip())
+                add_message(sid, "assistant", "".join(parts).strip(),
+                            {"thinking": "".join(thinking).strip()} if thinking else None)
             if isinstance(exc, asyncio.CancelledError):
                 raise
             yield f"data: {json.dumps({'error': f'LLM unreachable: {exc}'})}\n\n"
             return
         reply = "".join(parts).strip()
-        saved = add_message(sid, "assistant", reply) if reply else None
+        meta = {"thinking": "".join(thinking).strip()} if thinking else None
+        saved = add_message(sid, "assistant", reply, meta) if reply else None
         yield f"data: {json.dumps({'done': True, 'id': saved and saved['id']})}\n\n"
 
     return StreamingResponse(stream(), media_type="text/event-stream",

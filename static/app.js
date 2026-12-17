@@ -67,16 +67,27 @@ function renderMessage(m) {
   }
   const d = el("div", `msg ${m.kind}`);
   if (m.kind === "assistant") {
-    renderReply(d, m.content);
-    addSayButton(d, () => m.content);
+    if (m.meta?.thinking) d.append(thinkingBox(m.meta.thinking, false));
+    const answer = el("div", "answer");
+    d.append(answer);
+    renderReply(answer, m.content);
+    addSayButton(d);
   } else d.textContent = m.content;
   return d;
 }
 
-/** Visible text of a reply, without [English notes], tables, code or buttons: what should be read aloud. */
+/** Collapsible box with the model's thinking. */
+function thinkingBox(text, open) {
+  const det = el("details", "thinking");
+  det.open = open;
+  det.append(el("summary", null, "🤔 Denkprozess"), el("div", "think-text", text));
+  return det;
+}
+
+/** Visible text of a reply, without [English notes], tables, code, thinking or buttons: what should be read aloud. */
 function readableText(node) {
   const c = node.cloneNode(true);
-  c.querySelectorAll(".note, table, pre, code, button").forEach((x) => x.remove());
+  c.querySelectorAll(".note, table, pre, code, button, .thinking").forEach((x) => x.remove());
   c.querySelectorAll("p, li, h1, h2, h3, h4, blockquote, br").forEach((x) => x.after("\n"));
   return c.textContent;
 }
@@ -193,6 +204,13 @@ async function send({ text, lessonId, task } = {}) {
   stopSpeaking();
   setBusy(true);
   const bubble = el("div", "msg assistant typing");
+  const answer = el("div", "answer");
+  bubble.append(answer);
+  let box = null, thinkingSince = null;
+  const clock = () => {
+    const sec = Math.round((performance.now() - thinkingSince) / 1000);
+    return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+  };
   $("#messages").append(bubble);
   scrollDown();
 
@@ -222,9 +240,25 @@ async function send({ text, lessonId, task } = {}) {
         if (!line) continue;
         const ev = JSON.parse(line);
         if (ev.error) throw new Error(ev.error);
+        if (ev.reasoning) {
+          if (!box) {
+            thinkingSince = performance.now();
+            box = thinkingBox("", true);
+            bubble.prepend(box);
+          }
+          const t = box.querySelector(".think-text");
+          t.textContent += ev.reasoning;
+          t.scrollTop = t.scrollHeight;
+          if (!full) box.querySelector("summary").textContent = `🤔 Lena denkt nach… ${clock()}`;
+          scrollDown();
+        }
         if (ev.delta) {
+          if (box && !full) {
+            box.open = false;
+            box.querySelector("summary").textContent = `🤔 Denkprozess (${clock()})`;
+          }
           full += ev.delta;
-          renderReply(bubble, full);
+          renderReply(answer, full);
           scrollDown();
           if (speak) spoken = queueSentences(full, spoken, false);
         }
@@ -234,7 +268,7 @@ async function send({ text, lessonId, task } = {}) {
     bubble.classList.remove("typing");
     const m = { kind: "assistant", content: full };
     s.messages.push(m);
-    addSayButton(bubble, () => m.content);
+    addSayButton(bubble);
   } catch (e) {
     bubble.remove();
     $("#messages").append(el("div", "msg error", "Fehler: " + e.message));

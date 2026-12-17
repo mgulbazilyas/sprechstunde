@@ -29,6 +29,14 @@
       "template": "Teach me 10-12 essential German words {topic}. Show a table: word with article | plural | English | short example sentence at my level. Then quiz me: ask one word at a time (English to German, I must say the article too) and wait for my answer before the next."
     },
     {
+      "id": "vocab-full",
+      "icon": "🗂️",
+      "title": "Wortschatz komplett",
+      "summary": "All the vocabulary of a situation: nouns by group, verbs, adjectives and phrases.",
+      "template": "Give me a complete vocabulary list in German for a situation {topic}, as a learner's reference sheet. Cover everything I would really see, hear or need there, as many words as are genuinely useful (often 60-120). Organise it with headings:\n1. Nouns, grouped into sub-groups (e.g. for a supermarket: Obst, Gemüse, Brot & Backwaren, Milchprodukte, Fleisch & Fisch, Getränke, Drogerie, Verpackung & Mengen, Orte im Laden, Personen). One table per sub-group: word with article | plural | English.\n2. Verbs: infinitive | Perfekt (e.g. hat gekauft / ist gegangen) | English | short example sentence. Mark separable verbs (ein|kaufen).\n3. Adjectives and adverbs: word | opposite if useful | English.\n4. Useful phrases and questions for this situation | English.\nAccuracy matters more than length: every article, plural and Perfekt form must be correct, and only list real, common words; leave a word out if you are not sure. Use standard German, not regional words, unless the regional word is common (then add it in brackets). Words may be up to one level above my level, but mark B1+ words with (B1) or (B2). At the end, offer: a quiz on one group, flashcards one word at a time, or a dialog using these words.",
+      "reasoning_effort": "low"
+    },
+    {
       "id": "story",
       "icon": "📖",
       "title": "Kurzer Lesetext",
@@ -66,37 +74,229 @@
     }
   ],
   "topics": [
-    {"id": "supermarket", "rank": 1, "group": "student", "title": "Supermarkt & Einkaufen", "summary": "Finding products, asking staff, paying, Pfand bottles."},
-    {"id": "wg", "rank": 2, "group": "student", "title": "WG & Mitbewohner", "summary": "Flat-share life: cleaning plan, rent, kitchen rules, small conflicts."},
-    {"id": "flat-search", "rank": 3, "group": "student", "title": "Wohnungssuche & Vermieter", "summary": "Calling about a room, viewing (Besichtigung), contract, deposit (Kaution)."},
-    {"id": "buergeramt", "rank": 4, "group": "student", "title": "Bürgeramt & Ausländerbehörde", "summary": "Anmeldung, residence permit, appointments, forms and documents."},
-    {"id": "doctor", "rank": 5, "group": "student", "title": "Arzt & Apotheke", "summary": "Making an appointment, describing symptoms, sick note, pharmacy."},
-    {"id": "professor", "rank": 6, "group": "student", "title": "Uni: Sprechstunde beim Professor", "summary": "Asking about an exam, deadline, thesis topic or grade, politely."},
-    {"id": "group-work", "rank": 7, "group": "student", "title": "Uni: Gruppenarbeit mit Kommilitonen", "summary": "Splitting tasks, agreeing on meetings, giving opinions."},
-    {"id": "presentation", "rank": 8, "group": "student", "title": "Referat / Präsentation halten", "summary": "Introducing a topic, structuring a talk, answering questions."},
-    {"id": "transport", "rank": 9, "group": "student", "title": "Bahn, Bus & Deutschlandticket", "summary": "Tickets, delays, connections, asking for directions."},
-    {"id": "friends", "rank": 10, "group": "student", "title": "Zwei Freunde: Pläne machen", "summary": "Meeting up, weekend plans, cinema, saying yes or no."},
-    {"id": "smalltalk", "rank": 11, "group": "student", "title": "Neue Leute kennenlernen", "summary": "Smalltalk at a party or Erstsemester event: where from, what you study."},
-    {"id": "bank", "rank": 12, "group": "student", "title": "Bank & Konto eröffnen", "summary": "Opening an account, cards, online banking, transfers."},
-    {"id": "job", "rank": 13, "group": "student", "title": "Nebenjob & Werkstudent-Interview", "summary": "Introducing yourself, hours, experience, salary questions."},
-    {"id": "phone-appointments", "rank": 14, "group": "student", "title": "Telefonieren & Termine", "summary": "Calling an office, making and moving appointments."},
-    {"id": "mensa", "rank": 15, "group": "student", "title": "Mensa & Café", "summary": "Ordering, asking about ingredients, paying with the card."},
-    {"id": "partner", "rank": 16, "group": "student", "title": "Freund/Freundin: Liebe & Date", "summary": "Asking someone out, feelings, a small argument, making up."},
-    {"id": "family", "rank": 17, "group": "student", "title": "Familientreffen & Familie besuchen", "summary": "Greeting relatives, talking about life abroad, family news."},
-    {"id": "mobile", "rank": 18, "group": "student", "title": "Handyvertrag & Internet", "summary": "SIM card, contract or prepaid, internet at home, complaints."},
-    {"id": "library", "rank": 19, "group": "student", "title": "Bibliothek & Lernen", "summary": "Borrowing books, library card, quiet rules, study groups."},
-    {"id": "sport", "rank": 20, "group": "student", "title": "Sport & Hochschulsport", "summary": "Joining a course or club, training times, membership."},
-    {"id": "restaurant", "rank": 21, "group": "other", "title": "Restaurant: bestellen & reklamieren", "summary": "Ordering, asking for the bill, complaining politely."},
-    {"id": "post", "rank": 22, "group": "other", "title": "Post & Pakete", "summary": "Sending a parcel, missed delivery, picking up at the Packstation."},
-    {"id": "clothes", "rank": 23, "group": "other", "title": "Kleidung kaufen & umtauschen", "summary": "Sizes, trying on, returning or exchanging an item."},
-    {"id": "neighbours", "rank": 24, "group": "other", "title": "Nachbarn & Hausordnung", "summary": "Noise, rubbish separation, asking a favour, complaints."},
-    {"id": "work-first-day", "rank": 25, "group": "other", "title": "Arbeit: erster Tag & Kollegen", "summary": "Introductions, asking for help, breaks, small talk at work."},
-    {"id": "insurance", "rank": 26, "group": "other", "title": "Krankenkasse & Versicherung", "summary": "Health insurance, liability insurance, forms and letters."},
-    {"id": "travel", "rank": 27, "group": "other", "title": "Reise & Hotel", "summary": "Booking, check-in, problems with the room, sightseeing."},
-    {"id": "emergency", "rank": 28, "group": "other", "title": "Notfall, Polizei & Verlust", "summary": "Reporting a lost wallet or theft, calling for help."},
-    {"id": "celebrations", "rank": 29, "group": "other", "title": "Feste & Einladungen", "summary": "Birthdays, Weihnachten, invitations, congratulating, gifts."},
-    {"id": "hairdresser", "rank": 30, "group": "other", "title": "Friseur", "summary": "Making an appointment, saying how you want your hair."},
-    {"id": "bike-repair", "rank": 31, "group": "other", "title": "Fahrrad & Werkstatt", "summary": "Describing a problem, cost, when it is ready."},
-    {"id": "news-opinion", "rank": 32, "group": "other", "title": "Nachrichten & Meinung", "summary": "Talking about the news, giving and supporting an opinion (B1)."}
+    {
+      "id": "supermarket",
+      "rank": 1,
+      "group": "student",
+      "title": "Supermarkt & Einkaufen",
+      "summary": "Finding products, asking staff, paying, Pfand bottles."
+    },
+    {
+      "id": "wg",
+      "rank": 2,
+      "group": "student",
+      "title": "WG & Mitbewohner",
+      "summary": "Flat-share life: cleaning plan, rent, kitchen rules, small conflicts."
+    },
+    {
+      "id": "flat-search",
+      "rank": 3,
+      "group": "student",
+      "title": "Wohnungssuche & Vermieter",
+      "summary": "Calling about a room, viewing (Besichtigung), contract, deposit (Kaution)."
+    },
+    {
+      "id": "buergeramt",
+      "rank": 4,
+      "group": "student",
+      "title": "Bürgeramt & Ausländerbehörde",
+      "summary": "Anmeldung, residence permit, appointments, forms and documents."
+    },
+    {
+      "id": "doctor",
+      "rank": 5,
+      "group": "student",
+      "title": "Arzt & Apotheke",
+      "summary": "Making an appointment, describing symptoms, sick note, pharmacy."
+    },
+    {
+      "id": "professor",
+      "rank": 6,
+      "group": "student",
+      "title": "Uni: Sprechstunde beim Professor",
+      "summary": "Asking about an exam, deadline, thesis topic or grade, politely."
+    },
+    {
+      "id": "group-work",
+      "rank": 7,
+      "group": "student",
+      "title": "Uni: Gruppenarbeit mit Kommilitonen",
+      "summary": "Splitting tasks, agreeing on meetings, giving opinions."
+    },
+    {
+      "id": "presentation",
+      "rank": 8,
+      "group": "student",
+      "title": "Referat / Präsentation halten",
+      "summary": "Introducing a topic, structuring a talk, answering questions."
+    },
+    {
+      "id": "transport",
+      "rank": 9,
+      "group": "student",
+      "title": "Bahn, Bus & Deutschlandticket",
+      "summary": "Tickets, delays, connections, asking for directions."
+    },
+    {
+      "id": "friends",
+      "rank": 10,
+      "group": "student",
+      "title": "Zwei Freunde: Pläne machen",
+      "summary": "Meeting up, weekend plans, cinema, saying yes or no."
+    },
+    {
+      "id": "smalltalk",
+      "rank": 11,
+      "group": "student",
+      "title": "Neue Leute kennenlernen",
+      "summary": "Smalltalk at a party or Erstsemester event: where from, what you study."
+    },
+    {
+      "id": "bank",
+      "rank": 12,
+      "group": "student",
+      "title": "Bank & Konto eröffnen",
+      "summary": "Opening an account, cards, online banking, transfers."
+    },
+    {
+      "id": "job",
+      "rank": 13,
+      "group": "student",
+      "title": "Nebenjob & Werkstudent-Interview",
+      "summary": "Introducing yourself, hours, experience, salary questions."
+    },
+    {
+      "id": "phone-appointments",
+      "rank": 14,
+      "group": "student",
+      "title": "Telefonieren & Termine",
+      "summary": "Calling an office, making and moving appointments."
+    },
+    {
+      "id": "mensa",
+      "rank": 15,
+      "group": "student",
+      "title": "Mensa & Café",
+      "summary": "Ordering, asking about ingredients, paying with the card."
+    },
+    {
+      "id": "partner",
+      "rank": 16,
+      "group": "student",
+      "title": "Freund/Freundin: Liebe & Date",
+      "summary": "Asking someone out, feelings, a small argument, making up."
+    },
+    {
+      "id": "family",
+      "rank": 17,
+      "group": "student",
+      "title": "Familientreffen & Familie besuchen",
+      "summary": "Greeting relatives, talking about life abroad, family news."
+    },
+    {
+      "id": "mobile",
+      "rank": 18,
+      "group": "student",
+      "title": "Handyvertrag & Internet",
+      "summary": "SIM card, contract or prepaid, internet at home, complaints."
+    },
+    {
+      "id": "library",
+      "rank": 19,
+      "group": "student",
+      "title": "Bibliothek & Lernen",
+      "summary": "Borrowing books, library card, quiet rules, study groups."
+    },
+    {
+      "id": "sport",
+      "rank": 20,
+      "group": "student",
+      "title": "Sport & Hochschulsport",
+      "summary": "Joining a course or club, training times, membership."
+    },
+    {
+      "id": "restaurant",
+      "rank": 21,
+      "group": "other",
+      "title": "Restaurant: bestellen & reklamieren",
+      "summary": "Ordering, asking for the bill, complaining politely."
+    },
+    {
+      "id": "post",
+      "rank": 22,
+      "group": "other",
+      "title": "Post & Pakete",
+      "summary": "Sending a parcel, missed delivery, picking up at the Packstation."
+    },
+    {
+      "id": "clothes",
+      "rank": 23,
+      "group": "other",
+      "title": "Kleidung kaufen & umtauschen",
+      "summary": "Sizes, trying on, returning or exchanging an item."
+    },
+    {
+      "id": "neighbours",
+      "rank": 24,
+      "group": "other",
+      "title": "Nachbarn & Hausordnung",
+      "summary": "Noise, rubbish separation, asking a favour, complaints."
+    },
+    {
+      "id": "work-first-day",
+      "rank": 25,
+      "group": "other",
+      "title": "Arbeit: erster Tag & Kollegen",
+      "summary": "Introductions, asking for help, breaks, small talk at work."
+    },
+    {
+      "id": "insurance",
+      "rank": 26,
+      "group": "other",
+      "title": "Krankenkasse & Versicherung",
+      "summary": "Health insurance, liability insurance, forms and letters."
+    },
+    {
+      "id": "travel",
+      "rank": 27,
+      "group": "other",
+      "title": "Reise & Hotel",
+      "summary": "Booking, check-in, problems with the room, sightseeing."
+    },
+    {
+      "id": "emergency",
+      "rank": 28,
+      "group": "other",
+      "title": "Notfall, Polizei & Verlust",
+      "summary": "Reporting a lost wallet or theft, calling for help."
+    },
+    {
+      "id": "celebrations",
+      "rank": 29,
+      "group": "other",
+      "title": "Feste & Einladungen",
+      "summary": "Birthdays, Weihnachten, invitations, congratulating, gifts."
+    },
+    {
+      "id": "hairdresser",
+      "rank": 30,
+      "group": "other",
+      "title": "Friseur",
+      "summary": "Making an appointment, saying how you want your hair."
+    },
+    {
+      "id": "bike-repair",
+      "rank": 31,
+      "group": "other",
+      "title": "Fahrrad & Werkstatt",
+      "summary": "Describing a problem, cost, when it is ready."
+    },
+    {
+      "id": "news-opinion",
+      "rank": 32,
+      "group": "other",
+      "title": "Nachrichten & Meinung",
+      "summary": "Talking about the news, giving and supporting an opinion (B1)."
+    }
   ]
 }
