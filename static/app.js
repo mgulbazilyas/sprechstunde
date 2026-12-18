@@ -17,6 +17,10 @@ prefs.voice ??= { chat: false, conversation: true };
 prefs.autoSend ??= false;
 prefs.autoDelay ??= "3";
 
+/** Phones and tablets: no auto-focus (it pops up the keyboard), selection buttons below the native menu. */
+const isTouch = matchMedia("(pointer: coarse)").matches;
+const autoFocus = (node) => { if (!isTouch) node?.focus(); };
+
 const state = { pendingImages: [], config: null, sessions: [], current: null, busy: false, live: null, lastCommitAt: 0, lastKeyAt: 0 };
 
 // ------------------------------------------------------------------ api
@@ -166,7 +170,7 @@ async function openSession(id) {
   renderSessions();
   scrollDown();
   await syncMicToMode();
-  $("#input").focus();
+  autoFocus($("#input"));
 }
 
 async function newSession() {
@@ -335,7 +339,7 @@ async function addFiles(files) {
     catch (e) { $("#status").textContent = e.message; }
   }
   renderAttachments();
-  $("#input").focus();
+  autoFocus($("#input"));
 }
 
 function renderAttachments() {
@@ -541,7 +545,7 @@ function renderExercises() {
       if (ex.no_topic) return startExercise(null);
       $("#topicText").value = "";
       showExerciseStep(2);
-      $("#topicText").focus();
+      autoFocus($("#topicText"));
     };
     list.append(b);
   }
@@ -569,7 +573,7 @@ function openExplain(text, run) {
   const dlg = $("#explain");
   if (!dlg.open) dlg.showModal();
   if (text) $("#explainInput").value = text;
-  $("#explainInput").focus();
+  autoFocus($("#explainInput"));
   if (run && text) runExplain();
 }
 
@@ -710,6 +714,8 @@ async function init() {
   const busyPlaying = () => selBtn.classList.contains("on");
   const resetSel = () => { selBtn.textContent = "▶ Vorlesen"; selBtn.classList.remove("on"); };
   const hideTools = () => { if (!busyPlaying()) tools.hidden = true; };
+  const touch = isTouch;
+  let selTimer = null;
   const showSelButton = () => {
     const sel = window.getSelection();
     const text = sel && !sel.isCollapsed ? sel.toString().trim() : "";
@@ -719,7 +725,11 @@ async function init() {
     if (tools.parentElement !== host) host.append(tools);
     const r = sel.getRangeAt(0).getBoundingClientRect();
     tools.style.left = `${Math.max(8, Math.min(window.innerWidth - 230, r.left + r.width / 2 - 110))}px`;
-    tools.style.top = `${r.top > 48 ? r.top - 40 : r.bottom + 8}px`;
+    // touch screens show their own Copy/Look Up menu above the selection, so ours goes below it
+    const below = touch || r.top <= 48;
+    let top = below ? r.bottom + (touch ? 18 : 8) : r.top - 40;
+    if (below && top > window.innerHeight - 60) top = Math.max(8, r.top - (touch ? 100 : 40));
+    tools.style.top = `${top}px`;
     tools.dataset.text = text;
     tools.hidden = false;
   };
@@ -727,10 +737,19 @@ async function init() {
   document.addEventListener("keyup", (e) => e.shiftKey && showSelButton());
   document.addEventListener("selectionchange", () => {
     const sel = window.getSelection();
-    if (!sel || sel.isCollapsed) hideTools();
+    clearTimeout(selTimer);
+    if (!sel || sel.isCollapsed) return hideTools();
+    // tablets and phones send no mouseup for text selection: wait until the handles stop moving
+    if (touch) selTimer = setTimeout(showSelButton, 450);
   });
-  document.addEventListener("scroll", hideTools, true);
-  tools.addEventListener("mousedown", (e) => e.preventDefault()); // keep the selection
+  document.addEventListener("scroll", () => {
+    hideTools();
+    // bring the buttons back when scrolling stops and text is still selected (touch screens scroll while selecting)
+    clearTimeout(selTimer);
+    selTimer = setTimeout(showSelButton, 350);
+  }, true);
+  tools.addEventListener("pointerdown", (e) => e.preventDefault()); // keep the selection (mouse and touch)
+  tools.addEventListener("mousedown", (e) => e.preventDefault());
   selBtn.onclick = () => {
     if (busyPlaying()) { stopSpeaking(); tools.hidden = true; return; }
     speakAll(tools.dataset.text, () => { resetSel(); tools.hidden = true; });

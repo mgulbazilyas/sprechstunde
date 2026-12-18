@@ -197,3 +197,7 @@ main.dropping { outline: 3px dashed var(--accent); outline-offset: -8px; }
   #attachments { padding-left: 0; }
   .msg-images img { max-width: 160px; max-height: 160px; }
 }
+@media (pointer: coarse) {
+  #selTools { gap: 8px; }
+  #selTools button { font-size: 15px; padding: 9px 16px; border-radius: 20px; }
+}
