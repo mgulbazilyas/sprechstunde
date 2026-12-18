@@ -61,7 +61,10 @@ function renderMessage(m) {
   }
   if (m.kind === "lesson") {
     const c = el("div", "lesson-card");
-    c.append(el("strong", null, `📘 Lektion: ${m.meta?.title ?? ""}`), el("span", null, "Kurze Erklärung, dann Rollenspiel"));
+    const min = m.meta?.minutes ?? 5;
+    const sub = { 5: "Kurze Erklärung, dann Rollenspiel", 15: "Erklärung, Übung, Rollenspiel, Feedback",
+      30: "Schritt für Schritt: Erklärung, zwei Übungen, Rollenspiel, Wortliste" }[min];
+    c.append(el("strong", null, `📘 Lektion (${min} Min): ${m.meta?.title ?? ""}`), el("span", null, sub));
     return c;
   }
   if (m.kind === "task") {
@@ -161,6 +164,28 @@ function renderHeader() {
   document.querySelectorAll(".modes button").forEach((b) => b.classList.toggle("on", b.dataset.mode === s.mode));
   $("#voiceToggle").classList.toggle("on", voiceOn());
   $("#level").value = s.level;
+  renderScore();
+}
+
+// Running lesson score: the "Punkte: X/Y" lines Lena writes since the last lesson started.
+function renderScore() {
+  const msgs = state.current?.messages ?? [];
+  let start = -1;
+  msgs.forEach((m, i) => { if (m.kind === "lesson") start = i; });
+  const badge = $("#score");
+  if (start < 0) { badge.hidden = true; return; }
+  let got = 0, max = 0, parts = 0;
+  for (const m of msgs.slice(start + 1)) {
+    if (m.kind !== "assistant") continue;
+    const cut = m.content.indexOf("Ergebnis");  // the final summary repeats the points: don't count twice
+    const text = cut >= 0 ? m.content.slice(0, cut) : m.content;
+    for (const x of text.matchAll(/Punkte:\s*(\d+(?:[.,]5)?)\s*\/\s*(\d+)/g)) {
+      got += parseFloat(x[1].replace(",", ".")); max += Number(x[2]); parts++;
+    }
+  }
+  badge.hidden = false;
+  badge.textContent = max ? `📊 ${String(got).replace(".", ",")}/${max} (${Math.round((got / max) * 100)} %)` : "📊 –";
+  badge.title = max ? `${parts} bewertete Teile in dieser Lektion` : "Noch keine bewertete Übung in dieser Lektion";
 }
 
 // ------------------------------------------------------------------ sessions
@@ -211,7 +236,8 @@ async function setLevel(level) {
 }
 
 // ------------------------------------------------------------------ sending
-async function send({ text, lessonId, task } = {}) {
+async function send({ text, lessonId, lesson, task } = {}) {
+  if (lesson) lessonId = lesson.id || "__topic";
   if (state.busy) return;
   let images = [];
   const s = state.current;
@@ -227,8 +253,9 @@ async function send({ text, lessonId, task } = {}) {
     s.messages.push(m);
     $("#messages").append(renderMessage(m));
   } else {
-    const l = state.config.lessons.find((x) => x.id === lessonId);
-    $("#messages").append(renderMessage({ kind: "lesson", content: "", meta: { title: l?.title } }));
+    const l = state.config.lessons.find((x) => x.id === lesson.id);
+    $("#messages").append(renderMessage({ kind: "lesson", content: "",
+      meta: { title: l?.title ?? lesson.topic, minutes: lesson.minutes } }));
   }
   stopSpeaking();
   setBusy(true);
@@ -251,7 +278,8 @@ async function send({ text, lessonId, task } = {}) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(
         task ? { exercise_id: task.exercise_id, topic_id: task.topic_id, topic_text: task.topic_text }
-          : lessonId ? { lesson_id: lessonId } : { text, images },
+          : lesson ? { lesson_id: lesson.id || null, lesson_topic: lesson.topic, minutes: lesson.minutes,
+            thinking: lesson.thinking } : { text, images },
       ),
     });
     if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
@@ -303,12 +331,13 @@ async function send({ text, lessonId, task } = {}) {
     const m = { kind: "assistant", content: full };
     s.messages.push(m);
     addSayButton(bubble);
+    renderScore();
   } catch (e) {
     bubble.remove();
     $("#messages").append(el("div", "msg error", "Fehler: " + e.message));
   } finally {
     setBusy(false);
-    if (lessonId || task) s.messages = (await api(`/api/sessions/${s.id}`)).messages;
+    if (lessonId || task) { s.messages = (await api(`/api/sessions/${s.id}`)).messages; renderScore(); }
     if (!s.title) { const fresh = await api(`/api/sessions/${s.id}`); s.title = fresh.title; renderHeader(); }
     refreshSessions();
   }
@@ -727,6 +756,15 @@ async function runExplain() {
   }
 }
 
+const segValue = (id) => $(`#${id} button.on`)?.dataset.v;
+function startLesson(id) {
+  const topic = $("#lessonTopic").value.trim();
+  if (!id && !topic) { $("#lessonTopic").focus(); return; }
+  $("#lessons").close();
+  $("#lessonTopic").value = "";
+  send({ lesson: { id, topic, minutes: Number(segValue("lessonLen")), thinking: segValue("lessonThink") } });
+}
+
 function renderLessons() {
   const list = $("#lessonList");
   list.replaceChildren();
@@ -739,7 +777,7 @@ function renderLessons() {
     for (const l of ls) {
       const b = el("button", "lesson");
       b.append(el("span", null, l.title), el("small", null, (l.can_do || []).join(" · ")));
-      b.onclick = () => { $("#lessons").close(); send({ lessonId: l.id }); };
+      b.onclick = () => startLesson(l.id);
       list.append(b);
     }
   }
@@ -887,6 +925,18 @@ async function init() {
   $("#exStart").onclick = () => startExercise(null);
   $("#topicText").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); startExercise(null); } });
 
+  for (const id of ["lessonLen", "lessonThink"]) {
+    $(`#${id}`).addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      for (const x of $(`#${id}`).querySelectorAll("button")) x.classList.toggle("on", x === b);
+      localStorage.setItem(id, b.dataset.v);
+    });
+    const saved = localStorage.getItem(id);
+    if (saved) for (const x of $(`#${id}`).querySelectorAll("button")) x.classList.toggle("on", x.dataset.v === saved);
+  }
+  $("#lessonStart").onclick = () => startLesson(null);
+  $("#lessonTopic").addEventListener("keydown", (e) => { if (e.key === "Enter") startLesson(null); });
   $("#openLessons").onclick = async () => {
     state.config = await api("/api/config");
     renderLessons();

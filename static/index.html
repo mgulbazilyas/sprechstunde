@@ -28,6 +28,7 @@
     <header>
       <button id="menuBtn" aria-label="Menü">☰</button>
       <div id="title">…</div>
+      <span id="score" class="score" hidden></span>
       <div class="modes" role="group" aria-label="Modus">
         <button data-mode="chat">💬 Chat</button>
         <button data-mode="conversation">🎙️ Gespräch</button>
@@ -110,7 +111,21 @@
       <strong>Lektionen</strong>
       <button aria-label="Schließen">✕</button>
     </form>
-    <p class="hint">Wähle eine Lektion: kurze Erklärung, dann ein Rollenspiel im Chat. "stop" beendet das Rollenspiel.</p>
+    <div class="lesson-opts">
+      <div class="seg" id="lessonLen" role="radiogroup" aria-label="Dauer">
+        <span>Dauer</span>
+        <button type="button" data-v="5">5 Min</button><button type="button" data-v="15" class="on">15 Min</button><button type="button" data-v="30">30 Min</button>
+      </div>
+      <div class="seg" id="lessonThink" role="radiogroup" aria-label="Denken">
+        <span>Denken</span>
+        <button type="button" data-v="none">Aus</button><button type="button" data-v="low" class="on">Low</button><button type="button" data-v="high">High</button>
+      </div>
+    </div>
+    <div class="topic-own">
+      <input id="lessonTopic" placeholder="Eigenes Thema, z. B. &quot;Wechselpräpositionen&quot; (oder Fokus für eine Lektion unten)" />
+      <button id="lessonStart" class="primary">Start</button>
+    </div>
+    <p class="hint">5 Min: kurze Erklärung + Rollenspiel. 15 Min: mit Tabelle, Übung und Feedback. 30 Min: Schritt für Schritt mit zwei Übungen, längerem Rollenspiel und Wortliste. "weiter" springt zum nächsten Schritt, "stop" beendet das Rollenspiel.</p>
     <div id="lessonList"></div>
   </dialog>
 

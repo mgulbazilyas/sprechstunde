@@ -98,6 +98,17 @@ def get_session(session_id: str) -> dict:
     return s
 
 
+def active_lesson(history: list[dict]) -> dict | None:
+    """Meta of the lesson still running in this chat: the last lesson card, unless its Ergebnis was given."""
+    for m in reversed(history):
+        if m["kind"] == "assistant" and "Ergebnis" in m["content"] and ("Gesamt" in m["content"]
+                                                                   or "Punkte" in m["content"]):
+            return None
+        if m["kind"] == "lesson":
+            return m["meta"] or {}
+    return None
+
+
 def session_messages(session_id: str) -> list[dict]:
     rows = q("SELECT * FROM messages WHERE session_id=? ORDER BY id", (session_id,))
     for r in rows:
@@ -263,14 +274,20 @@ async def chat(sid: str, request: Request):
         add_message(sid, "task", text, {"exercise_id": exercise_id, "title": title})
         if not session["title"]:
             q("UPDATE sessions SET title=? WHERE id=?", (title[:80], sid))
-    elif lesson_id:
-        lesson = prompts.get_lesson(lesson_id)
-        if not lesson:
+    elif lesson_id or body.get("lesson_topic"):
+        lesson = prompts.get_lesson(lesson_id) if lesson_id else None
+        if lesson_id and not lesson:
             raise HTTPException(404, "lesson not found")
-        add_message(sid, "lesson", prompts.lesson_request(lesson, session["level"]),
-                    {"lesson_id": lesson_id, "title": lesson["title"], "level": lesson["level"]})
+        minutes = int(body.get("minutes") or 5)
+        topic = str(body.get("lesson_topic") or "").strip()[:200]
+        if body.get("thinking") in ("low", "high"):  # the lesson start may think; role-play turns stay fast
+            effort = body["thinking"]
+        title = lesson["title"] if lesson else topic
+        add_message(sid, "lesson", prompts.lesson_request(lesson, session["level"], minutes, topic),
+                    {"lesson_id": lesson_id, "title": title, "level": lesson["level"] if lesson else
+                     session["level"], "minutes": minutes, "thinking": effort})
         if not session["title"]:
-            q("UPDATE sessions SET title=? WHERE id=?", (f"Lektion: {lesson['title']}"[:80], sid))
+            q("UPDATE sessions SET title=? WHERE id=?", (f"Lektion: {title}"[:80], sid))
     else:
         text = str(body.get("text", "")).strip()
         images = body.get("images") or []
@@ -281,12 +298,19 @@ async def chat(sid: str, request: Request):
         if not session["title"]:
             q("UPDATE sessions SET title=? WHERE id=?", ((text or "📷 Bild")[:60], sid))
 
-    msgs = llm_messages(session, session_messages(sid))
-    if not exercise_id and not lesson_id and msgs[-1]["role"] == "user":
+    history = session_messages(sid)
+    msgs = llm_messages(session, history)
+    if not exercise_id and not lesson_id and not body.get("lesson_topic") and msgs[-1]["role"] == "user":
+        note = ""
         facts = wb.facts(str(body.get("text", "")), max_words=12)
         if facts:  # reliable articles / plurals / verb forms for the correction; not stored in the chat
+            note += f"\n\n[Dictionary facts for my words (Wiktionary), use them when correcting:\n{facts}]"
+        lesson_meta = active_lesson(history)
+        if lesson_meta:  # keep the class on track: without this the model drifts back to plain chat
+            effort = lesson_meta.get("thinking") or effort
+            note += "\n\n" + prompts.lesson_reminder(lesson_meta)
+        if note:
             last = msgs[-1]
-            note = f"\n\n[Dictionary facts for my words (Wiktionary), use them when correcting:\n{facts}]"
             if isinstance(last["content"], str):
                 msgs[-1] = {**last, "content": last["content"] + note}
             else:

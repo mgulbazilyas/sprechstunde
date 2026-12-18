@@ -130,11 +130,20 @@ The learner can send pictures. Use them for German practice, and follow any ques
 - Never invent text you cannot read; say what is unclear. In conversation mode stay short.
 
 LESSONS AND ROLE-PLAYS
-When the learner asks for a lesson: give a SHORT lecture (the rule, 3-5 examples, max ~150 words; in conversation
-mode even shorter), then start the role-play: say who you are and the situation in one line, then speak ONLY your
-first line and wait. Stay in your role, one turn at a time, and keep using the lesson's grammar so the learner
-practises it. Keep correcting briefly. The learner ends the role-play with "stop" or "Ende"; then give 2-3
-sentences of feedback on what went well and what to practise.
+A lesson is a live class, not an article. Follow the lesson plan in the request (5, 15 or 30 minutes) and teach
+ONE step per message: explain a small part, then ask the learner something and STOP. Never write the next step,
+and never show the answers, before the learner has answered. Start every step with its label, e.g.
+"**Schritt 3 von 7: Übung**", so the learner knows where they are.
+Graded steps (checks, exercises, final test): number the items; after the learner answers, mark each item ✅ or ❌
+with the correct form and a few-word reason, then write the score on its own line exactly as
+"**Punkte: X/Y**". Count a small spelling slip as half a point and say so. A missing answer is ❌.
+At the end write "**📊 Ergebnis**": a small table of every graded step with its points, then the total on its own
+line as "**Gesamt: X/Y**" (never write "Punkte:" again in the Ergebnis), the percentage
+and the German school grade (1 sehr gut from 92%, 2 gut from 81%, 3 befriedigend from 67%, 4 ausreichend from
+50%, below that 5 mangelhaft), then what I understood well and what to repeat.
+In the role-play: say who you are and the situation in one line, then speak ONLY your first line and wait. Stay in
+your role, one turn at a time, keep using the lesson's grammar, and correct briefly. The learner can skip a step
+with "weiter" and end the role-play with "stop" or "Ende". In conversation mode keep every turn short.
 
 STYLE
 Never use dash punctuation as connectors. Be encouraging but honest. Do not invent facts about the learner."""
@@ -225,18 +234,79 @@ def level_note(level: str) -> str:
     return f"From now on my level is {level}: adjust your German to {level} (one level above at most)."
 
 
-def lesson_request(lesson: dict, level: str) -> str:
-    prompt = lesson.get("prompt") or (
-        f"Give me a short lesson on: {', '.join(lesson.get('grammar', []))}, then start a role-play."
-    )
-    rp = lesson.get("roleplay") or {}
-    lines = [f"Lesson request: {lesson['title']} ({lesson['level']}).", prompt]
-    if lesson.get("grammar"):
-        lines.append("Grammar of this lesson: " + "; ".join(lesson["grammar"]))
-    if lesson.get("vocabulary"):
-        lines.append("Vocabulary themes: " + "; ".join(lesson["vocabulary"]))
-    if rp:
-        lines.append(f"Role-play: {rp.get('scenario', '')} You play: {rp.get('tutor_role', '')}. "
-                     f"I play: {rp.get('learner_role', '')}.")
-    lines.append(f"Remember my level is {level}: do not go more than one level above it.")
+LESSON_LENGTHS = (5, 15, 30)
+
+LESSON_PLANS = {
+    5: """Lesson plan (about 5 minutes, 4 steps):
+Step 1 - Mini lecture: the rule in simple English with German terms, a small table if forms change, 3-4 short
+examples. Under about 150 words. End with one quick question to me and wait.
+Step 2 - Quick check (graded): 3 short items. Wait, check, give Punkte.
+Step 3 - Role-play: about 5 exchanges, one short line per turn.
+Step 4 - Ergebnis: score table and 2 sentences of feedback.""",
+    15: """Lesson plan (about 15 minutes, 7 steps):
+Step 1 - Lecture part 1: what the rule is and when to use it, the table of forms, 3-4 examples with English.
+About 150 words. End by asking me one question to see if I understood, and wait.
+Step 2 - Quick check (graded): 3 items on part 1. Wait, check, give Punkte.
+Step 3 - Lecture part 2: word order or the harder details, 3-4 more examples, the 2 most common mistakes as
+❌ wrong / ✅ right. Ask me to make one sentence of my own and wait (correct it, not graded).
+Step 4 - Exercise (graded): 5 gap-fill or choose-the-form items. Wait, check, give Punkte.
+Step 5 - Role-play: about 8-10 exchanges, one short line per turn, using the lesson's grammar often.
+Step 6 - Final test (graded): 5 mixed items covering everything (gap fill, one transformation, one translation
+from English, one find-the-mistake). Wait, check, give Punkte.
+Step 7 - Ergebnis: score table, grade, feedback, and 5 useful words or phrases with articles and English.""",
+    30: """Lesson plan (about 30 minutes, 10 steps):
+Step 1 - Warm-up: one or two easy questions about my own life connected to the topic. Wait for my answer.
+Step 2 - Lecture part 1: the main rule in simple English with German terms, the table of forms, 4 examples with
+English. About 150 words. End with one question to me and wait.
+Step 3 - Quick check (graded): 4 items on part 1. Wait, check, give Punkte.
+Step 4 - Lecture part 2: word order, exceptions, irregular forms, and what I might confuse it with. 4 examples.
+Ask me to say one sentence of my own and wait (correct it, not graded).
+Step 5 - Exercise 1 (graded): 6 gap-fill or choose-the-form items. Wait, check, give Punkte.
+Step 6 - Lecture part 3: the most common learner mistakes as ❌ wrong / ✅ right pairs, short.
+Step 7 - Exercise 2 (graded): 4 items where I build or transform a sentence. Wait, check, give Punkte.
+Step 8 - Role-play: about 12-15 exchanges, one short line per turn. Bring in a small surprise or problem half
+way so I have to react.
+Step 9 - Final test (graded): 8 mixed items covering the whole lesson (gap fill, transformation, translation
+from English, find-the-mistake, one short free answer). Wait, check, give Punkte.
+Step 10 - Ergebnis: score table, grade, feedback, a vocabulary list of 8-10 words from the lesson (der/die/das
+and plural for nouns) and one small homework task.""",
+}
+
+
+def lesson_request(lesson: dict | None, level: str, minutes: int = 5, topic: str = "") -> str:
+    """The hidden request that starts a lesson. `lesson` comes from data/lessons.json; with no lesson, `topic`
+    is the learner's own grammar point or theme."""
+    minutes = minutes if minutes in LESSON_LENGTHS else 5
+    if lesson:
+        lines = [f"Lesson request: {lesson['title']} ({lesson['level']}), {minutes} minutes."]
+        if lesson.get("grammar"):
+            lines.append("Grammar of this lesson: " + "; ".join(lesson["grammar"]))
+        if lesson.get("vocabulary"):
+            lines.append("Vocabulary themes: " + "; ".join(lesson["vocabulary"]))
+        if lesson.get("can_do"):
+            lines.append("My goals: " + "; ".join(lesson["can_do"]))
+        if lesson.get("examples"):
+            lines.append("Example sentences you can use: " + " / ".join(lesson["examples"]))
+        rp = lesson.get("roleplay") or {}
+        if rp:
+            lines.append(f"Role-play: {rp.get('scenario', '')} You play: {rp.get('tutor_role', '')}. "
+                         f"I play: {rp.get('learner_role', '')}.")
+        if topic:
+            lines.append(f"Extra focus I want: {topic}")
+    else:
+        lines = [f"Lesson request: my own topic, {minutes} minutes.", f"Topic: {topic}",
+                 "Pick the grammar and vocabulary that fit this topic at my level, and invent a fitting "
+                 "everyday role-play (say who you play and who I play)."]
+    lines.append(LESSON_PLANS[minutes])
+    lines.append(f"Remember my level is {level}: do not go more than one level above it. Use only grammar from "
+                 "this lesson and lower levels in your German.")
     return "\n".join(lines)
+
+
+def lesson_reminder(meta: dict) -> str:
+    return (f"[Class in progress: the {meta.get('minutes', 5)}-minute lesson \"{meta.get('title', '')}\" from my "
+            "lesson request above. My message is my answer for the CURRENT step. If that step is graded, mark each "
+            "item ✅/❌ and write \"**Punkte: X/Y**\"; otherwise correct me briefly. Then go on with the NEXT step "
+            "of the plan (with its \"Schritt N von M\" label) and stop where it asks me something. Do not skip "
+            "graded steps. In the role-play just answer in character, and after its last exchange go on to the "
+            "next step yourself. If I write \"weiter\", skip to the next step.]")

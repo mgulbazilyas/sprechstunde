@@ -25,7 +25,7 @@ A local German speaking tutor for A2–B1 learners. You chat or talk with **Lena
 - **🧩 Übungen:** ten exercise types, each with an optional topic:
   - the types: dialog, role-play, Redemittel, vocabulary, complete vocabulary list, reading text, mini quiz, translation drill, writing task, practise my mistakes
   - 32 topics ranked by how much a foreign student in Germany needs them: Supermarkt, WG, Wohnungssuche, Bürgeramt, Arzt, Sprechstunde beim Professor, Referat…
-- **📘 Lektionen:** 15 A2 and 16 B1 lessons, each a short explanation followed by a role-play. Sentence connectors (weil, dass, obwohl, damit, nachdem…) are covered across both levels.
+- **📘 Lektionen:** 15 A2 and 16 B1 lessons, or your own topic, run like a class: 5, 15 or 30 minutes, taught one step at a time with graded checks in the middle, a role-play, a final test and a result with points, percentage and German school grade (a score badge in the header keeps the running total). Thinking can be set to off, low or high per lesson. Sentence connectors (weil, dass, obwohl, damit, nachdem…) are covered across both levels.
 - **Level limit.** Lena uses your level and at most one level above. A grammar inventory per level from A1 to B2 is included.
 - **The model's thinking** is shown in a collapsible box for exercises that use it.
 - **Chats are saved** in a local SQLite database.
