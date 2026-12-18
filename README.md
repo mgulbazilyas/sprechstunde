@@ -17,6 +17,7 @@ A local German speaking tutor for A2–B1 learners. You chat or talk with **Lena
 - **German voice** (Ollama `phonon:de`):
   - Every reply has a ▶ button, and any selected text gets a floating ▶ button.
   - Speed goes from 1× down to 0.6×, with the pitch kept the same.
+- **📷 Pictures:** attach a photo with 📷, paste it or drag it in. Lena reads German text in it (signs, letters, forms, homework) and explains it, or names what she sees with der/die/das and asks you about it. Your chat model needs vision.
 - **🔍 Satz erklären** opens a window that explains any sentence: the correction, an English translation, a mistakes table, a word-by-word table (base form, case and why, tense), sentence structure and tips.
 - **🧩 Übungen:** ten exercise types, each with an optional topic:
   - the types: dialog, role-play, Redemittel, vocabulary, complete vocabulary list, reading text, mini quiz, translation drill, writing task, practise my mistakes
@@ -67,7 +68,7 @@ Open http://127.0.0.1:3002 and allow the microphone. The first start downloads t
 | `STT_MODEL` | `mlx-community/whisper-large-v3-turbo` | MLX Whisper model |
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | |
 | `PORT` | `3002` | |
-| `DB_PATH` | `data/chat.db` | where chats are saved |
+| `DB_PATH` | `data/chat.db` | where chats are saved (pictures go in `uploads/` next to it) |
 
 ### Share it with a friend
 

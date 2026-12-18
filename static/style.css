@@ -180,3 +180,20 @@ dialog { border: 0; border-radius: 14px; padding: 0; width: min(720px, 92vw); ma
   #explainOut { margin: 10px; }
   .hint { margin: 8px 10px; }
 }
+
+/* pictures */
+#attach { width: 48px; height: 48px; border-radius: 50%; font-size: 20px; padding: 0; flex: none; }
+#attachments { display: flex; gap: 8px; padding: 0 0 8px 116px; flex-wrap: wrap; }
+#attachments:empty { display: none; }
+.thumb { position: relative; }
+.thumb img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: block; }
+.thumb button { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; padding: 0; border-radius: 50%; font-size: 11px; background: var(--ink); color: #fff; border: 0; }
+.msg-images { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.msg-images img { max-width: 240px; max-height: 240px; border-radius: 10px; display: block; background: #fff; }
+.msg.user .msg-images + div { margin-top: 2px; }
+main.dropping { outline: 3px dashed var(--accent); outline-offset: -8px; }
+@media (max-width: 760px) {
+  #attach { width: 44px; height: 44px; }
+  #attachments { padding-left: 0; }
+  .msg-images img { max-width: 160px; max-height: 160px; }
+}

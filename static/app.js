@@ -17,7 +17,7 @@ prefs.voice ??= { chat: false, conversation: true };
 prefs.autoSend ??= false;
 prefs.autoDelay ??= "3";
 
-const state = { config: null, sessions: [], current: null, busy: false, live: null, lastCommitAt: 0, lastKeyAt: 0 };
+const state = { pendingImages: [], config: null, sessions: [], current: null, busy: false, live: null, lastCommitAt: 0, lastKeyAt: 0 };
 
 // ------------------------------------------------------------------ api
 const api = async (path, opts = {}) => {
@@ -72,7 +72,21 @@ function renderMessage(m) {
     d.append(answer);
     renderReply(answer, m.content);
     addSayButton(d);
-  } else d.textContent = m.content;
+  } else {
+    const imgs = m.meta?.images || m.localImages || [];
+    if (imgs.length) {
+      const row = el("div", "msg-images");
+      for (const src of imgs) {
+        const url = src.startsWith("data:") ? src : `/uploads/${src}`;
+        const a = el("a");
+        a.href = url; a.target = "_blank"; a.rel = "noopener";
+        const img = el("img"); img.src = url; img.alt = "Bild";
+        a.append(img); row.append(a);
+      }
+      d.append(row);
+    }
+    if (m.content) d.append(el("div", null, m.content));
+  }
   return d;
 }
 
@@ -187,14 +201,17 @@ async function setLevel(level) {
 // ------------------------------------------------------------------ sending
 async function send({ text, lessonId, task } = {}) {
   if (state.busy) return;
+  let images = [];
   const s = state.current;
   if (task) {
     $("#messages").append(renderMessage({ kind: "task", content: "", meta: { title: task.title } }));
   } else if (!lessonId) {
     text = (text ?? $("#input").value).trim();
-    if (!text) return;
+    images = state.pendingImages.slice();
+    if (!text && !images.length) return;
     $("#input").value = "";
-    const m = { kind: "user", content: text };
+    clearAttachments();
+    const m = { kind: "user", content: text, localImages: images };
     s.messages.push(m);
     $("#messages").append(renderMessage(m));
   } else {
@@ -222,7 +239,7 @@ async function send({ text, lessonId, task } = {}) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(
         task ? { exercise_id: task.exercise_id, topic_id: task.topic_id, topic_text: task.topic_text }
-          : lessonId ? { lesson_id: lessonId } : { text },
+          : lessonId ? { lesson_id: lessonId } : { text, images },
       ),
     });
     if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
@@ -285,6 +302,56 @@ function setBusy(b) {
   $("#send").disabled = b;
   $("#status").textContent = b ? "Lena schreibt…" : "";
 }
+
+// ------------------------------------------------------------------ pictures
+const MAX_SIDE = 1600; // phone photos are huge; this keeps text readable and uploads small
+
+function loadImage(file) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(img.src); res(img); };
+    img.onerror = () => rej(new Error("Bild kann nicht gelesen werden"));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function shrink(file) {
+  const img = await loadImage(file);
+  const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.naturalWidth * scale);
+  c.height = Math.round(img.naturalHeight * scale);
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); // transparent PNGs get a white background
+  g.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.88);
+}
+
+async function addFiles(files) {
+  for (const f of files) {
+    if (!f.type.startsWith("image/")) continue;
+    if (state.pendingImages.length >= 4) { $("#status").textContent = "Höchstens 4 Bilder pro Nachricht."; break; }
+    try { state.pendingImages.push(await shrink(f)); }
+    catch (e) { $("#status").textContent = e.message; }
+  }
+  renderAttachments();
+  $("#input").focus();
+}
+
+function renderAttachments() {
+  const box = $("#attachments");
+  box.replaceChildren();
+  state.pendingImages.forEach((src, i) => {
+    const t = el("div", "thumb");
+    const img = el("img"); img.src = src; img.alt = "Anhang";
+    const x = el("button", null, "✕"); x.title = "Entfernen";
+    x.onclick = () => { state.pendingImages.splice(i, 1); renderAttachments(); };
+    t.append(img, x);
+    box.append(t);
+  });
+}
+
+function clearAttachments() { state.pendingImages = []; renderAttachments(); }
 
 // ------------------------------------------------------------------ text to speech
 const voiceOn = () => !!prefs.voice[state.current?.mode ?? "chat"];
@@ -594,6 +661,23 @@ async function init() {
   $("#autoDelay").onchange = (e) => { prefs.autoDelay = e.target.value; savePrefs(); };
 
   $("#newChat").onclick = newSession;
+
+  // pictures: button, paste and drag & drop
+  $("#attach").onclick = () => $("#fileInput").click();
+  $("#fileInput").onchange = (e) => { addFiles([...e.target.files]); e.target.value = ""; };
+  $("#input").addEventListener("paste", (e) => {
+    const files = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith("image/"));
+    if (files.length) { e.preventDefault(); addFiles(files); }
+  });
+  const main = document.querySelector("main");
+  main.addEventListener("dragover", (e) => { if ([...e.dataTransfer.types].includes("Files")) { e.preventDefault(); main.classList.add("dropping"); } });
+  main.addEventListener("dragleave", (e) => { if (!main.contains(e.relatedTarget)) main.classList.remove("dropping"); });
+  main.addEventListener("drop", (e) => {
+    main.classList.remove("dropping");
+    if (!e.dataTransfer.files.length) return;
+    e.preventDefault();
+    addFiles([...e.dataTransfer.files]);
+  });
 
   // phone: sidebar slides in from the left; any choice in it closes it again
   const closeNav = () => document.body.classList.remove("nav-open");

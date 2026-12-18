@@ -4,8 +4,10 @@ LLM and German TTS come from Ollama; live speech-to-text runs locally with mlx-w
 """
 
 import asyncio
+import base64
 import json
 import os
+import re
 import sqlite3
 import threading
 import time
@@ -30,6 +32,11 @@ TTS_VOICE = os.environ.get("TTS_VOICE", "default")
 STT_MODEL = os.environ.get("STT_MODEL", "mlx-community/whisper-large-v3-turbo")
 STT_LANGUAGE = os.environ.get("STT_LANGUAGE", "de")
 HISTORY_CHAR_BUDGET = int(os.environ.get("HISTORY_CHAR_BUDGET", "60000"))
+UPLOAD_DIR = DB_PATH.parent / "uploads"  # pictures sent in chats
+MAX_IMAGES_PER_MESSAGE = 4
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
+IMAGE_HISTORY = 3  # only the last 3 picture messages are sent to the model again
+IMAGE_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif"}
 
 app = FastAPI(title="Sprechstunde")
 
@@ -158,6 +165,9 @@ async def update_session(sid: str, request: Request):
 @app.delete("/api/sessions/{sid}")
 def delete_session(sid: str):
     get_session(sid)
+    for m in session_messages(sid):
+        for name in (m["meta"] or {}).get("images", []):
+            (UPLOAD_DIR / name).unlink(missing_ok=True)
     q("DELETE FROM messages WHERE session_id=?", (sid,))
     q("DELETE FROM sessions WHERE id=?", (sid,))
     return {"ok": True}
@@ -166,8 +176,46 @@ def delete_session(sid: str):
 # ---------------------------------------------------------------- chat
 
 
+def save_images(data_urls: list) -> list[str]:
+    """Store data-URL pictures from the page; returns their file names."""
+    names = []
+    for url in data_urls[:MAX_IMAGES_PER_MESSAGE]:
+        head, _, b64 = str(url).partition(",")
+        mime = head.removeprefix("data:").removesuffix(";base64")
+        if mime not in IMAGE_TYPES or not head.endswith(";base64"):
+            raise HTTPException(400, "unsupported image")
+        try:
+            raw = base64.b64decode(b64, validate=True)
+        except ValueError as exc:
+            raise HTTPException(400, "bad image data") from exc
+        if len(raw) > MAX_IMAGE_BYTES:
+            raise HTTPException(413, "image too large")
+        UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+        name = f"{uuid.uuid4().hex}.{IMAGE_TYPES[mime]}"
+        (UPLOAD_DIR / name).write_bytes(raw)
+        names.append(name)
+    return names
+
+
+def image_part(name: str) -> dict | None:
+    path = UPLOAD_DIR / name
+    if not path.exists():
+        return None
+    mime = next((m for m, ext in IMAGE_TYPES.items() if name.endswith("." + ext)), "image/jpeg")
+    data = base64.b64encode(path.read_bytes()).decode()
+    return {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{data}"}}
+
+
+def _text_len(content) -> int:
+    if isinstance(content, str):
+        return len(content)
+    return sum(len(p.get("text", "")) for p in content)
+
+
 def llm_messages(session: dict, messages: list[dict]) -> list[dict]:
-    """History for the model. Mode/level notes are folded into the next learner message."""
+    """History for the model. Mode/level notes are folded into the next learner message.
+    Pictures are sent again only for the newest IMAGE_HISTORY picture messages."""
+    with_images = [m["id"] for m in messages if (m.get("meta") or {}).get("images")][-IMAGE_HISTORY:]
     out: list[dict] = []
     pending: list[str] = []
     for m in messages:
@@ -178,11 +226,19 @@ def llm_messages(session: dict, messages: list[dict]) -> list[dict]:
             if pending:
                 text = "\n".join(f"[{n}]" for n in pending) + "\n" + text
                 pending = []
-            out.append({"role": "user", "content": text})
+            images = (m.get("meta") or {}).get("images") or []
+            if images and m["id"] in with_images:
+                parts = [{"type": "text", "text": text or "(The learner sent this picture.)"}]
+                parts += [p for p in (image_part(n) for n in images) if p]
+                out.append({"role": "user", "content": parts})
+            else:
+                if images:
+                    text = f"[The learner sent {len(images)} picture(s) earlier.] {text}".strip()
+                out.append({"role": "user", "content": text})
         elif m["kind"] == "assistant":
             out.append({"role": "assistant", "content": m["content"]})
     # keep the newest messages within the budget (drop from the start, keep pairs aligned)
-    while sum(len(m["content"]) for m in out) > HISTORY_CHAR_BUDGET and len(out) > 2:
+    while sum(_text_len(m["content"]) for m in out) > HISTORY_CHAR_BUDGET and len(out) > 2:
         out = out[2:] if out[0]["role"] == "user" else out[1:]
     return [{"role": "system", "content": prompts.system_prompt(session["level"])}] + out
 
@@ -215,11 +271,13 @@ async def chat(sid: str, request: Request):
             q("UPDATE sessions SET title=? WHERE id=?", (f"Lektion: {lesson['title']}"[:80], sid))
     else:
         text = str(body.get("text", "")).strip()
-        if not text:
+        images = body.get("images") or []
+        if not text and not images:
             raise HTTPException(400, "empty message")
-        add_message(sid, "user", text)
+        names = save_images(images) if images else []
+        add_message(sid, "user", text, {"images": names} if names else None)
         if not session["title"]:
-            q("UPDATE sessions SET title=? WHERE id=?", (text[:60], sid))
+            q("UPDATE sessions SET title=? WHERE id=?", ((text or "📷 Bild")[:60], sid))
 
     msgs = llm_messages(session, session_messages(sid))
 
@@ -387,6 +445,13 @@ app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 @app.get("/")
 def index():
     return FileResponse(ROOT / "static" / "index.html")
+
+
+@app.get("/uploads/{name}")
+def upload(name: str):
+    if not re.fullmatch(r"[0-9a-f]{32}\.(jpg|png|webp|gif)", name) or not (UPLOAD_DIR / name).exists():
+        raise HTTPException(404, "not found")
+    return FileResponse(UPLOAD_DIR / name)
 
 
 @app.get("/live-capture-worklet.js")
