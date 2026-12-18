@@ -2,3 +2,5 @@
 __pycache__/
 data/chat.db
 data/uploads/
+data/raw/
+data/dictionary.db

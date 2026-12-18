@@ -201,3 +201,25 @@ main.dropping { outline: 3px dashed var(--accent); outline-offset: -8px; }
   #selTools { gap: 8px; }
   #selTools button { font-size: 15px; padding: 9px 16px; border-radius: 20px; }
 }
+
+/* dictionary */
+#dict { width: min(640px, 95vw); }
+.dict-in { display: flex; gap: 8px; padding: 14px 18px 4px; }
+.dict-in input { flex: 1; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
+#dictOut { padding: 4px 18px 6px; }
+.dict-entry { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.dict-entry:last-child { border-bottom: 0; }
+.dict-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.dict-head .w { font-size: 20px; font-weight: 700; }
+.dict-head .art { color: var(--accent); }
+.dict-head .pos { color: var(--muted); font-size: 13px; }
+.dict-head button { font-size: 12px; padding: 2px 8px; border-radius: 12px; }
+.dict-via { font-size: 13px; color: var(--note); margin-top: 2px; }
+.dict-gram { font-size: 14px; margin: 6px 0; color: var(--ink); }
+.dict-gram b { font-weight: 600; }
+.dict-entry ol { margin: 4px 0; padding-left: 20px; font-size: 15px; }
+.dict-topics { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+.dict-topics span { font-size: 11px; background: #eef3f4; color: var(--user); border-radius: 10px; padding: 1px 8px; }
+.dict-src { font-size: 11px; color: var(--muted); padding: 0 18px 12px; margin: 0; }
+.check-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+@media (max-width: 760px) { .dict-in { padding: 10px; } #dictOut { padding: 4px 10px; } .dict-in input { font-size: 16px; } }

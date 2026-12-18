@@ -13,6 +13,7 @@
     <button id="newChat" class="primary">+ Neuer Chat</button>
     <nav id="sessions" aria-label="Chats"></nav>
     <div class="side-footer">
+      <button id="openDict">🔤 Wörterbuch</button>
       <button id="openExplain">🔍 Satz erklären</button>
       <button id="openExercises">🧩 Übungen</button>
       <button id="openLessons">📘 Lektionen</button>
@@ -72,7 +73,21 @@
   <div id="selTools" hidden>
     <button id="selPlay" title="Markierten Text vorlesen">▶ Vorlesen</button>
     <button id="selExplain" title="Markierten Satz erklären">🔍 Erklären</button>
+    <button id="selDict" title="Im Wörterbuch nachschlagen">🔤 Wörterbuch</button>
   </div>
+
+  <dialog id="dict">
+    <form method="dialog" class="dialog-head">
+      <strong>🔤 Wörterbuch</strong>
+      <button aria-label="Schließen">✕</button>
+    </form>
+    <div class="dict-in">
+      <input id="dictInput" placeholder="Wort suchen, z. B. Häusern, ging, einkaufen…" autocomplete="off" />
+      <button id="dictGo" class="primary">Suchen</button>
+    </div>
+    <div id="dictOut"></div>
+    <p class="dict-src">Quelle: Wiktionary (CC BY-SA 4.0) über kaikki.org</p>
+  </dialog>
 
   <dialog id="explain">
     <form method="dialog" class="dialog-head">

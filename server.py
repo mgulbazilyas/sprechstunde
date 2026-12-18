@@ -20,6 +20,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
+import dictionary as wb  # Wörterbuch
 import prompts
 
 ROOT = Path(__file__).parent
@@ -115,6 +116,7 @@ def config():
         "lessons": prompts.lesson_index(),
         "exercises": prompts.exercises(),
         "model": CHAT_MODEL,
+        "dictionary": wb.available(),
     }
 
 
@@ -280,6 +282,15 @@ async def chat(sid: str, request: Request):
             q("UPDATE sessions SET title=? WHERE id=?", ((text or "📷 Bild")[:60], sid))
 
     msgs = llm_messages(session, session_messages(sid))
+    if not exercise_id and not lesson_id and msgs[-1]["role"] == "user":
+        facts = wb.facts(str(body.get("text", "")), max_words=12)
+        if facts:  # reliable articles / plurals / verb forms for the correction; not stored in the chat
+            last = msgs[-1]
+            note = f"\n\n[Dictionary facts for my words (Wiktionary), use them when correcting:\n{facts}]"
+            if isinstance(last["content"], str):
+                msgs[-1] = {**last, "content": last["content"] + note}
+            else:
+                msgs[-1] = {**last, "content": [*last["content"], {"type": "text", "text": note}]}
 
     async def stream():
         parts: list[str] = []
@@ -317,8 +328,13 @@ async def chat(sid: str, request: Request):
             yield f"data: {json.dumps({'error': f'LLM unreachable: {exc}'})}\n\n"
             return
         reply = "".join(parts).strip()
-        meta = {"thinking": "".join(thinking).strip()} if thinking else None
-        saved = add_message(sid, "assistant", reply, meta) if reply else None
+        meta = {"thinking": "".join(thinking).strip()} if thinking else {}
+        checked, stats = wb.check_tables(reply)  # fix der/die/das, plurals and Perfekt in tables
+        if stats["fixed"] or stats["unknown"]:
+            reply = checked
+            meta["check"] = stats
+            yield f"data: {json.dumps({'replace': reply, 'check': stats})}\n\n"
+        saved = add_message(sid, "assistant", reply, meta or None) if reply else None
         yield f"data: {json.dumps({'done': True, 'id': saved and saved['id']})}\n\n"
 
     return StreamingResponse(stream(), media_type="text/event-stream",
@@ -359,6 +375,14 @@ async def stt(request: Request):
     return {"text": text, "seconds": time.perf_counter() - t}
 
 
+@app.get("/api/dict")
+def dict_lookup(q: str):
+    """Look a word up in the local dictionary (also inflected forms: ging -> gehen)."""
+    if not wb.available():
+        raise HTTPException(503, "Dictionary not built. Run: python scripts/build_dictionary.py")
+    return {"query": q, "entries": wb.lookup(q[:60])}
+
+
 @app.post("/api/explain")
 async def explain(request: Request):
     """Explain a sentence in a separate window. Not stored in any chat."""
@@ -370,13 +394,16 @@ async def explain(request: Request):
     if level not in prompts.LADDER:
         level = prompts.DEFAULT_LEVEL
     effort = "low" if body.get("thorough") else REASONING
+    facts = wb.facts(text)
     payload = {
         "model": CHAT_MODEL,
         "stream": True,
         "temperature": 0.2,
         "messages": [
             {"role": "system", "content": prompts.explain_prompt(level)},
-            {"role": "user", "content": text},
+            {"role": "user", "content": text + (
+                f"\n\n[Dictionary facts (Wiktionary). Trust these for articles, plurals, base forms and Perfekt; "
+                f"where a word has two readings, use the one that fits the sentence:\n{facts}]" if facts else "")},
         ],
     }
     if effort:

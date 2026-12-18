@@ -75,6 +75,7 @@ function renderMessage(m) {
     const answer = el("div", "answer");
     d.append(answer);
     renderReply(answer, m.content);
+    if (m.meta?.check) d.append(checkNote(m.meta.check));
     addSayButton(d);
   } else {
     const imgs = m.meta?.images || m.localImages || [];
@@ -92,6 +93,13 @@ function renderMessage(m) {
     if (m.content) d.append(el("div", null, m.content));
   }
   return d;
+}
+
+function checkNote(stats) {
+  const parts = [];
+  if (stats.fixed) parts.push(`${stats.fixed} korrigiert (✔︎)`);
+  if (stats.unknown) parts.push(`${stats.unknown} nicht im Wörterbuch (❔)`);
+  return el("div", "check-note", `🔤 Wörterbuch-Check: ${parts.join(", ")}`);
 }
 
 /** Collapsible box with the model's thinking. */
@@ -272,6 +280,11 @@ async function send({ text, lessonId, task } = {}) {
           t.scrollTop = t.scrollHeight;
           if (!full) box.querySelector("summary").textContent = `🤔 Lena denkt nach… ${clock()}`;
           scrollDown();
+        }
+        if (ev.replace) {
+          full = ev.replace;
+          renderReply(answer, full);
+          answer.after(checkNote(ev.check));
         }
         if (ev.delta) {
           if (box && !full) {
@@ -566,6 +579,81 @@ function renderExercises() {
   showExerciseStep(1);
 }
 
+// ------------------------------------------------------------------ dictionary
+function openDict(word) {
+  const dlg = $("#dict");
+  if (!dlg.open) dlg.showModal();
+  if (word) { $("#dictInput").value = word; runDict(); }
+  else autoFocus($("#dictInput"));
+}
+
+async function runDict() {
+  const q = $("#dictInput").value.trim();
+  const out = $("#dictOut");
+  if (!q) return;
+  out.textContent = "…";
+  try {
+    const r = await fetch(`/api/dict?q=${encodeURIComponent(q)}`);
+    if (r.status === 503) { out.textContent = "Wörterbuch noch nicht gebaut: python scripts/build_dictionary.py"; return; }
+    const { entries } = await r.json();
+    out.replaceChildren();
+    if (!entries.length) { out.append(el("p", "hint", `„${q}“ nicht gefunden.`)); return; }
+    for (const e of entries) out.append(dictEntry(e));
+  } catch (err) {
+    out.textContent = "Fehler: " + err.message;
+  }
+}
+
+function dictEntry(e) {
+  const box = el("div", "dict-entry");
+  const head = el("div", "dict-head");
+  const art = e.articles.length ? e.articles.join("/") + " " : "";
+  const w = el("span", "w");
+  if (art) w.append(el("span", "art", art));
+  w.append(e.word);
+  const play = el("button", null, "▶");
+  play.title = "Vorlesen";
+  play.onclick = () => speakAll(`${e.articles[0] ? e.articles[0] + " " : ""}${e.word}.`);
+  head.append(w, el("span", "pos", e.pos_de), play);
+  box.append(head);
+  if (e.via) box.append(el("div", "dict-via", e.via));
+  const gram = [];
+  if (e.pos === "noun") {
+    gram.push(["Plural", e.plural ? `die ${e.plural}` : "–"]);
+    if (e.genitive) gram.push(["Genitiv", e.genitive]);
+  } else if (e.pos === "verb") {
+    if (e.present3) gram.push(["er/sie", e.present3]);
+    if (e.past) gram.push(["Präteritum", e.past]);
+    if (e.participle) {
+      const aux = (e.aux || "haben").split(",").map((a) => (a.trim() === "sein" ? "ist" : "hat"));
+      gram.push(["Perfekt", `${[...new Set(aux)].join("/")} ${e.participle}`]);
+    }
+    if (e.separable) gram.push(["", "trennbar"]);
+  } else if (e.comparative) {
+    gram.push(["Komparativ", e.comparative], ["Superlativ", e.superlative || "–"]);
+  }
+  if (gram.length) {
+    const g = el("div", "dict-gram");
+    gram.forEach(([k, v], i) => {
+      if (i) g.append(" · ");
+      if (k) { g.append(el("b", null, k + ": ")); }
+      g.append(v);
+    });
+    box.append(g);
+  }
+  if (e.glosses.length) {
+    const ol = el("ol");
+    e.glosses.forEach((t) => ol.append(el("li", null, t)));
+    box.append(ol);
+  }
+  if (e.topics.length) {
+    const t = el("div", "dict-topics");
+    e.topics.forEach((x) => t.append(el("span", null, x)));
+    box.append(t);
+  }
+  return box;
+}
+
 // ------------------------------------------------------------------ explain a sentence
 let explainAbort = null;
 
@@ -618,6 +706,11 @@ async function runExplain() {
           t.textContent += ev.reasoning;
           t.scrollTop = t.scrollHeight;
           if (!full) box.querySelector("summary").textContent = `🤔 Lena denkt nach… ${clock()}`;
+        }
+        if (ev.replace) {
+          full = ev.replace;
+          renderReply(answer, full);
+          answer.after(checkNote(ev.check));
         }
         if (ev.delta) {
           if (box && !full) { box.open = false; box.querySelector("summary").textContent = `🤔 Denkprozess (${clock()})`; }
@@ -731,6 +824,7 @@ async function init() {
     if (below && top > window.innerHeight - 60) top = Math.max(8, r.top - (touch ? 100 : 40));
     tools.style.top = `${top}px`;
     tools.dataset.text = text;
+    $("#selDict").hidden = text.split(/\s+/).length > 3 || !state.config?.dictionary;
     tools.hidden = false;
   };
   document.addEventListener("mouseup", () => setTimeout(showSelButton, 10));
@@ -762,6 +856,16 @@ async function init() {
     window.getSelection()?.removeAllRanges();
     openExplain(text, true);
   };
+
+  $("#selDict").onclick = () => {
+    const text = tools.dataset.text;
+    tools.hidden = true;
+    window.getSelection()?.removeAllRanges();
+    openDict(text.replace(/[.,;:!?"„“()]/g, "").trim());
+  };
+  $("#openDict").onclick = () => openDict("");
+  $("#dictGo").onclick = runDict;
+  $("#dictInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runDict(); } });
 
   // 🔍 Satz erklären window
   $("#openExplain").onclick = () => openExplain($("#input").value.trim(), false);

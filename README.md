@@ -18,6 +18,9 @@ A local German speaking tutor for A2–B1 learners. You chat or talk with **Lena
   - Every reply has a ▶ button, and any selected text gets a floating ▶ button.
   - Speed goes from 1× down to 0.6×, with the pitch kept the same.
 - **📷 Pictures:** attach a photo with 📷, paste it or drag it in. Lena reads German text in it (signs, letters, forms, homework) and explains it, or names what she sees with der/die/das and asks you about it. Your chat model needs vision.
+- **🔤 Wörterbuch:** a local German dictionary (92,000 words from Wiktionary) with article, plural, verb forms and meanings. It also finds inflected forms (*ging* → *gehen*, *Häusern* → *Haus*). Select a word and tap 🔤, or open it from the sidebar. The dictionary also:
+  - checks every table Lena writes: wrong articles, plurals and Perfekt forms are fixed (✔︎), and words it can't find are marked ❔. Compounds take their gender from the last part (*Zitronengras* → das).
+  - gives the model reliable facts for corrections and for 🔍 Satz erklären.
 - **🔍 Satz erklären** opens a window that explains any sentence: the correction, an English translation, a mistakes table, a word-by-word table (base form, case and why, tense), sentence structure and tips.
 - **🧩 Übungen:** ten exercise types, each with an optional topic:
   - the types: dialog, role-play, Redemittel, vocabulary, complete vocabulary list, reading text, mini quiz, translation drill, writing task, practise my mistakes
@@ -53,6 +56,7 @@ A local German speaking tutor for A2–B1 learners. You chat or talk with **Lena
 git clone https://github.com/mgulbazilyas/sprechstunde.git
 cd sprechstunde
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/build_dictionary.py   # downloads ~100 MB of Wiktionary data, builds data/dictionary.db (~140 MB, about 30 s)
 CHAT_MODEL=your-ollama-model ./run.sh
 ```
 
@@ -69,6 +73,7 @@ Open http://127.0.0.1:3002 and allow the microphone. The first start downloads t
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | |
 | `PORT` | `3002` | |
 | `DB_PATH` | `data/chat.db` | where chats are saved (pictures go in `uploads/` next to it) |
+| `DICT_PATH` | `data/dictionary.db` | the built dictionary (the app works without it) |
 
 ### Share it with a friend
 
@@ -97,6 +102,7 @@ To support B2/C1, add lessons for those levels and extend `SELECTABLE_LEVELS` in
 - **Bundled libraries:** [marked](https://github.com/markedjs/marked) (MIT) and [DOMPurify](https://github.com/cure53/DOMPurify) (Apache-2.0 / MPL-2.0) in `static/vendor/`.
 - **Speech recognition:** [Whisper](https://github.com/openai/whisper) via MLX.
 - **Voice:** phonon via Ollama.
+- **Dictionary:** [Wiktionary](https://en.wiktionary.org) data extracted by [kaikki.org / wiktextract](https://kaikki.org/dictionary/German/) (CC BY-SA 4.0). It is downloaded and built locally by `scripts/build_dictionary.py` and is not part of this repository.
 
 The language model can make mistakes. Check anything important against a dictionary or a teacher.
 
