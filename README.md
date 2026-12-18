@@ -2,6 +2,9 @@
 
 A local German speaking tutor for A2–B1 learners. You chat or talk with **Lena**, who corrects every sentence, keeps the conversation going and never uses German more than one level above yours. Everything runs on your own Mac: the language model, speech recognition and the German voice. No cloud account and no API key are needed.
 
+
+![Conversation mode: Lena corrects the sentence, then keeps the conversation going. Live speech-to-text appears above the input.](docs/screenshots/conversation.png)
+
 ## Features
 
 - **Two modes in one chat.**
@@ -23,6 +26,17 @@ A local German speaking tutor for A2–B1 learners. You chat or talk with **Lena
 - **The model's thinking** is shown in a collapsible box for exercises that use it.
 - **Chats are saved** in a local SQLite database.
 - **Works on phones** too: a slide-in menu and full-screen windows.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Satz erklären: correction, translation, mistakes and a word-by-word table](docs/screenshots/explain.png) | ![A lesson on weil and denn with a role-play at the doctor's](docs/screenshots/lesson.png) |
+| **🔍 Satz erklären:** correction, translation, mistakes and a word-by-word table | **📘 Lektion:** a short explanation, then a role-play |
+| ![Ten exercise types](docs/screenshots/exercises.png) | ![Ranked topics for student life](docs/screenshots/topics.png) |
+| **🧩 Übungen:** ten exercise types | **Topics,** ranked by how much a student needs them |
+| ![A model dialog: returning bottles for Pfand](docs/screenshots/dialog.png) | ![Phone layout](docs/screenshots/phone-chat.png) |
+| **🗣️ Dialog erstellen:** key phrases with English notes | **On a phone** |
 
 ## Requirements
 
@@ -53,6 +67,7 @@ Open http://127.0.0.1:3002 and allow the microphone. The first start downloads t
 | `STT_MODEL` | `mlx-community/whisper-large-v3-turbo` | MLX Whisper model |
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | |
 | `PORT` | `3002` | |
+| `DB_PATH` | `data/chat.db` | where chats are saved |
 
 ### Share it with a friend
 

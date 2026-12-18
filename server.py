@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 import prompts
 
 ROOT = Path(__file__).parent
-DB_PATH = ROOT / "data" / "chat.db"
+DB_PATH = Path(os.environ.get("DB_PATH", ROOT / "data" / "chat.db"))
 OLLAMA = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 CHAT_MODEL = os.environ.get("CHAT_MODEL", "qwen4:35b-dflash2-100k")
 REASONING = os.environ.get("CHAT_REASONING_EFFORT", "none")
