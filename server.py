@@ -1,4 +1,4 @@
-"""Deutsch Chat: a small German practice chat with a chat mode and a spoken conversation mode.
+"""Sprechstunde: a small German practice chat with a chat mode and a spoken conversation mode.
 
 LLM and German TTS come from Ollama; live speech-to-text runs locally with mlx-whisper.
 """
@@ -31,7 +31,7 @@ STT_MODEL = os.environ.get("STT_MODEL", "mlx-community/whisper-large-v3-turbo")
 STT_LANGUAGE = os.environ.get("STT_LANGUAGE", "de")
 HISTORY_CHAR_BUDGET = int(os.environ.get("HISTORY_CHAR_BUDGET", "60000"))
 
-app = FastAPI(title="Deutsch Chat")
+app = FastAPI(title="Sprechstunde")
 
 # ---------------------------------------------------------------- database
 

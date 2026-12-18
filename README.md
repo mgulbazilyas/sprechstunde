@@ -1,41 +1,89 @@
-# Deutsch Chat
+# Sprechstunde
 
-A simple German practice chat for A2-B1 learners. Everything runs on this Mac.
+A local German speaking tutor for A2–B1 learners. You chat or talk with **Lena**, who corrects every sentence, keeps the conversation going and never uses German more than one level above yours. Everything runs on your own Mac: the language model, speech recognition and the German voice. No cloud account and no API key are needed.
 
-- **💬 Chat mode:** written chat with fuller answers and grammar explanations.
-- **🎙️ Conversation mode:** the mic stays on, live text appears while you speak, and Lena replies short and reads her answers aloud. You can still type.
-- **Switching modes** in the middle of a chat adds a note to the history, such as "From now on we are in conversation mode…". The tutor follows the latest note.
-- **Sending:** Enter sends. If you tick *Automatisch senden*, your spoken text is sent after the pause you choose (2-8 s), so a short stop to think does not send a half sentence.
-- **Corrections:** each German message gets a "✏️ Besser:" line plus up to 3 short fixes in English. ❗ marks a serious mistake and · a small one.
-- **📘 Lektionen:** 15 A2 and 16 B1 lessons. Each gives a short explanation, then a role-play in the chat. Type or say "stop" to end the role-play and get feedback.
-- **Level limit:** the tutor uses your level and at most one level above. The grammar inventory per level is in `data/lessons.json`.
+## Features
 
-## Start and stop
+- **Two modes in one chat.**
+  - 💬 **Chat** gives full answers with grammar explanations.
+  - 🎙️ **Gespräch** keeps the mic on, shows live text while you speak, and Lena answers in 1–3 short spoken sentences. You can still type.
+  - Switching modes in the middle of a chat adds a note to the history, and Lena follows the latest one.
+- **Corrections that teach.** Every German message gets a "✏️ Besser:" line plus up to three short fixes in English: ❗ marks a serious mistake, · a small one.
+- **Live speech-to-text** with Whisper large-v3-turbo on the Apple GPU (MLX). Grey text appears while you speak, and each phrase is committed when you pause.
+- **Auto-send** after a pause you choose (2–8 s), so stopping to think doesn't send half a sentence. Or turn it off and press Enter.
+- **German voice** (Ollama `phonon:de`):
+  - Every reply has a ▶ button, and any selected text gets a floating ▶ button.
+  - Speed goes from 1× down to 0.6×, with the pitch kept the same.
+- **🔍 Satz erklären** opens a window that explains any sentence: the correction, an English translation, a mistakes table, a word-by-word table (base form, case and why, tense), sentence structure and tips.
+- **🧩 Übungen:** ten exercise types, each with an optional topic:
+  - the types: dialog, role-play, Redemittel, vocabulary, complete vocabulary list, reading text, mini quiz, translation drill, writing task, practise my mistakes
+  - 32 topics ranked by how much a foreign student in Germany needs them: Supermarkt, WG, Wohnungssuche, Bürgeramt, Arzt, Sprechstunde beim Professor, Referat…
+- **📘 Lektionen:** 15 A2 and 16 B1 lessons, each a short explanation followed by a role-play. Sentence connectors (weil, dass, obwohl, damit, nachdem…) are covered across both levels.
+- **Level limit.** Lena uses your level and at most one level above. A grammar inventory per level from A1 to B2 is included.
+- **The model's thinking** is shown in a collapsible box for exercises that use it.
+- **Chats are saved** in a local SQLite database.
+- **Works on phones** too: a slide-in menu and full-screen windows.
 
-Needs Ollama running with the chat model and `phonon:de`.
+## Requirements
+
+- A Mac with Apple Silicon. Speech recognition uses [mlx-whisper](https://github.com/ml-explore/mlx-examples/tree/main/whisper); everything else runs anywhere.
+- [Ollama](https://ollama.com) with:
+  - a chat model. Developed with a 35B Qwen model, but any good multilingual model works; set it with `CHAT_MODEL`.
+  - the German voice: `ollama pull phonon:de`
+- Python 3.11+ and `ffmpeg`.
+
+## Setup
 
 ```bash
-cd ~/Documents/github/deutsch-chat && ./run.sh
+git clone https://github.com/mgulbazilyas/sprechstunde.git
+cd sprechstunde
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+CHAT_MODEL=your-ollama-model ./run.sh
 ```
 
-Then open http://127.0.0.1:3002 in Chrome or Safari and allow the microphone. Ctrl-C stops it. The first start takes about 45 s while Whisper loads.
+Open http://127.0.0.1:3002 and allow the microphone. The first start downloads the Whisper model (about 1.6 GB) and takes a minute.
 
-## Settings (environment variables)
+### Settings (environment variables)
 
-| Variable | Default |
+| Variable | Default | |
+|---|---|---|
+| `CHAT_MODEL` | `qwen4:35b-dflash2-100k` | any Ollama chat model |
+| `CHAT_REASONING_EFFORT` | `none` | thinking for normal replies (`none` keeps them fast) |
+| `TTS_MODEL` | `phonon:de` | German text-to-speech in Ollama |
+| `STT_MODEL` | `mlx-community/whisper-large-v3-turbo` | MLX Whisper model |
+| `OLLAMA_URL` | `http://127.0.0.1:11434` | |
+| `PORT` | `3002` | |
+
+### Share it with a friend
+
+With [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) installed:
+
+```bash
+cloudflared tunnel --url http://localhost:3002
+```
+
+Send them the `https://…trycloudflare.com` link it prints. The app has no login: everyone with the link shares the same chats and uses your Mac's model.
+
+## Customising
+
+| File | What it holds |
 |---|---|
-| `CHAT_MODEL` | `qwen4:35b-dflash2-100k` |
-| `CHAT_REASONING_EFFORT` | `none` (no thinking, fast) |
-| `TTS_MODEL` | `phonon:de` (Ollama) |
-| `STT_MODEL` | `mlx-community/whisper-large-v3-turbo` (local, Apple GPU) |
-| `OLLAMA_URL` | `http://127.0.0.1:11434` |
-| `PORT` | `3002` |
+| `prompts.py` | Tutor rules, modes, level limits, the explain-a-sentence prompt |
+| `data/lessons.json` | Lessons and the per-level grammar inventory (sources listed inside) |
+| `data/exercises.json` | Exercise types and ranked topics; add `"reasoning_effort": "low"` to make one think first |
+| `static/live.js` | Live transcription (voice detection, phrase cutting) |
 
-## Files
+To support B2/C1, add lessons for those levels and extend `SELECTABLE_LEVELS` in `prompts.py`.
 
-- `prompts.py`: tutor rules, modes, level limits and the lesson request text.
-- `data/lessons.json`: lessons and the per-level grammar inventory. Sources are listed inside.
-- `static/live.js`: live transcription, ported from STT-evaluation.
-- `data/chat.db`: your chats (SQLite).
+## Credits
 
-To move to B2/C1 later, add B2/C1 lessons to `data/lessons.json`, add the levels to `SELECTABLE_LEVELS` in `prompts.py`, and fill in a C1 inventory.
+- **Lesson plan:** built from the Goethe-Zertifikat A2 exam description, the DVV (Volkshochschule) A2/B1 grammar lists, and the tables of contents of *Menschen* and *Schritte international*. The lessons are summaries, not copies.
+- **Bundled libraries:** [marked](https://github.com/markedjs/marked) (MIT) and [DOMPurify](https://github.com/cure53/DOMPurify) (Apache-2.0 / MPL-2.0) in `static/vendor/`.
+- **Speech recognition:** [Whisper](https://github.com/openai/whisper) via MLX.
+- **Voice:** phonon via Ollama.
+
+The language model can make mistakes. Check anything important against a dictionary or a teacher.
+
+## License
+
+[MIT](LICENSE)
