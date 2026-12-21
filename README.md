@@ -13,7 +13,8 @@ A local German speaking tutor for A2–B1 learners. You chat or talk with **Lena
   - Switching modes in the middle of a chat adds a note to the history, and Lena follows the latest one.
 - **Corrections that teach.** Every German message gets a "✏️ Besser:" line plus up to three short fixes in English: ❗ marks a serious mistake, · a small one.
 - **Live speech-to-text** with Whisper large-v3-turbo on the Apple GPU (MLX). Grey text appears while you speak, and each phrase is committed when you pause.
-- **Auto-send** after a pause you choose (2–8 s), so stopping to think doesn't send half a sentence. Or turn it off and press Enter.
+- **Mic sensitivity:** keyboard taps are ignored, and you choose how loud your voice must be (🎤 menu), so murmuring is not written down.
+- **Auto-send** after a pause you choose (2–8 s), so stopping to think doesn't send half a sentence. Or turn it off and press Enter (a single line only; several lines are sent with **Senden**).
 - **German voice** (Ollama `phonon:de`):
   - Every reply has a ▶ button, and any selected text gets a floating ▶ button.
   - Speed goes from 1× down to 0.6×, with the pitch kept the same.

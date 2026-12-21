@@ -31,6 +31,7 @@ REASONING = os.environ.get("CHAT_REASONING_EFFORT", "none")
 TTS_MODEL = os.environ.get("TTS_MODEL", "phonon:de")
 TTS_VOICE = os.environ.get("TTS_VOICE", "default")
 STT_MODEL = os.environ.get("STT_MODEL", "mlx-community/whisper-large-v3-turbo")
+# Fixed, not detected: Whisper takes accented German for English about as confidently as real English
 STT_LANGUAGE = os.environ.get("STT_LANGUAGE", "de")
 HISTORY_CHAR_BUDGET = int(os.environ.get("HISTORY_CHAR_BUDGET", "60000"))
 UPLOAD_DIR = DB_PATH.parent / "uploads"  # pictures sent in chats
@@ -382,7 +383,20 @@ def _transcribe(audio: np.ndarray) -> str:
             temperature=0.0,
             verbose=None,
         )
-    return result.get("text", "").strip()
+    # Whisper invents text for noises: whole sentences it is very unsure of (real speech stays above -1.3) ...
+    # or the same words over and over, which compress far better than speech does ...
+    text = "".join(s["text"] for s in result["segments"] if s["avg_logprob"] > -1.4 and s["compression_ratio"] < 2.4).strip()
+    # ... or a "Vielen Dank." for silence, hiss or a single click, all far shorter than saying it
+    return "" if re.fullmatch(r"vielen dank\W*", text, re.I) and _loud_seconds(audio) < 0.3 else text
+
+
+def _loud_seconds(audio: np.ndarray) -> float:
+    """Seconds that stand out from the background; 0 for silence and steady noise."""
+    n = len(audio) // 800  # 50 ms frames
+    if n < 4:
+        return 0.0
+    rms = np.sqrt((audio[: n * 800].reshape(n, 800) ** 2).mean(axis=1))
+    return 0.05 * int((rms > max(0.003, 3 * np.percentile(rms, 20))).sum())
 
 
 @app.post("/api/stt")

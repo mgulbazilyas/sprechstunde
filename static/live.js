@@ -20,8 +20,32 @@ const rms = (a, from = 0, to = a.length) => {
   return Math.sqrt(s / Math.max(1, to - from));
 };
 
+/** How loud speech must be. Taps are rejected by `isVoice`; murmuring is real voice, so only loudness can tell it apart. */
+export const MIC_GATES = { low: 0.03, normal: 0.015, high: 0.006 };
+
+const VF = SR / 20; // 50 ms voice frames
+/** A voice repeats itself at its pitch (70-400 Hz); key taps, clicks and hiss do not. */
+export function isVoice(a, p) {
+  const W = VF - 230;
+  let mean = 0;
+  for (let i = 0; i < VF; i++) mean += a[p + i];
+  mean /= VF;
+  let dipped = false;
+  for (let lag = 16; lag <= 230; lag++) {
+    let xy = 0, xx = 0, yy = 0;
+    for (let i = 0; i < W; i++) {
+      const x = a[p + i] - mean, y = a[p + i + lag] - mean;
+      xy += x * y; xx += x * x; yy += y * y;
+    }
+    const c = xy / Math.sqrt(xx * yy + 1e-12);
+    if (c < 0.3) dipped = true;
+    else if (dipped && lag >= 40 && c > 0.6) return true;
+  }
+  return false;
+}
+
 /** Whisper markers / silence hallucinations. */
-const HALLUCINATIONS = /^(untertitel.*|vielen dank\.?|danke\.?|thank you\.?|tschüss\.?|\.+)$/i;
+const HALLUCINATIONS = /^(untertitel.*|\.+)$/i;
 const cleanText = (t) => {
   t = t.replace(/\s*[\[(][^\])]*[\])]\s*/g, " ").replace(/\s+/g, " ").trim();
   return HALLUCINATIONS.test(t) ? "" : t;
@@ -38,16 +62,19 @@ export class LiveSession {
     this.running = false;
     this.paused = false;
     this.floor = 0.003;
+    this.gate = MIC_GATES.normal;
     this.tentative = "";
     this.level = 0;
     this.lastSpeechAt = 0;
   }
 
-  get threshold() { return Math.max(0.006, this.floor * 3); }
+  get threshold() { return Math.max(this.gate, this.floor * 3); }
 
-  isSpeech(a, from, to) {
-    const thr = this.threshold;
-    for (let p = Math.max(0, from); p + FRAME <= to; p += FRAME) if (rms(a, p, p + FRAME) > thr) return true;
+  /** At least `min` loud frames with a voice in them (3 = 150 ms, shorter than "Ja"). */
+  isSpeech(a, from, to, min = 3, thr = this.threshold) {
+    for (let p = Math.max(0, from); p + VF <= to; p += VF) {
+      if (rms(a, p, p + VF) > thr && isVoice(a, p) && --min <= 0) return true;
+    }
     return false;
   }
 
@@ -56,8 +83,9 @@ export class LiveSession {
   }
 
   async start() {
+    // no automatic gain: it turns quiet murmuring and taps up until they sound like speech
     this.stream = await navigator.mediaDevices.getUserMedia({
-      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: false },
     });
     this.ctx = new AudioContext({ sampleRate: SR });
     await this.ctx.audioWorklet.addModule("/live-capture-worklet.js");
@@ -87,7 +115,7 @@ export class LiveSession {
     this.level = r;
     if (this.paused) { this.emit(); return; }
     this.floor = r < this.floor ? r : Math.min(this.floor + 0.00002, r);
-    if (r > this.threshold) this.lastSpeechAt = performance.now();
+    if (r > this.threshold && this.isSpeech(block, 0, block.length, 1)) this.lastSpeechAt = performance.now();
     const next = new Float32Array(this.seg.length + block.length);
     next.set(this.seg);
     next.set(block, this.seg.length);
@@ -115,9 +143,7 @@ export class LiveSession {
   pausedAtEnd(n) {
     const pause = Math.floor(this.opts.pauseSeconds * SR);
     if (n <= pause) return false;
-    const thr = this.quietThreshold(n);
-    for (let p = n - pause; p + FRAME <= n; p += FRAME) if (rms(this.seg, p, p + FRAME) > thr) return false;
-    return true;
+    return !this.isSpeech(this.seg, n - pause, n, 1, this.quietThreshold(n)); // typing does not keep a phrase open
   }
 
   lastGapCut(n) {

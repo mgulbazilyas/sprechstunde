@@ -1,4 +1,4 @@
-import { LiveSession } from "/static/live.js";
+import { LiveSession, MIC_GATES } from "/static/live.js";
 import { marked } from "/static/vendor/marked.esm.js";
 import DOMPurify from "/static/vendor/purify.js";
 
@@ -16,6 +16,7 @@ const savePrefs = () => localStorage.setItem("prefs", JSON.stringify(prefs));
 prefs.voice ??= { chat: false, conversation: true };
 prefs.autoSend ??= false;
 prefs.autoDelay ??= "3";
+prefs.micGate ??= "normal";
 
 /** Phones and tablets: no auto-focus (it pops up the keyboard), selection buttons below the native menu. */
 const isTouch = matchMedia("(pointer: coarse)").matches;
@@ -235,6 +236,41 @@ async function setLevel(level) {
   scrollDown();
 }
 
+// ------------------------------------------------------------------ message box
+/** Height the text of `t` needs (incl. padding), whatever the box's current height is. */
+function contentHeight(t) {
+  const msgs = $("#messages"), msgsTop = msgs.scrollTop, top = t.scrollTop, height = t.style.height;
+  t.style.overflowY = "hidden"; // a scrollbar would narrow the box and change the wrapping
+  t.style.height = "0";
+  const h = t.scrollHeight;
+  t.style.height = height;
+  t.style.overflowY = "";
+  t.scrollTop = top;
+  msgs.scrollTop = msgsTop;
+  return h;
+}
+
+/** A newline, or text that wraps onto a second line (dictated text has no newlines). */
+function isMultiLine(t) {
+  if (t.value.includes("\n")) return true;
+  if (!t.value) return false;
+  const cs = getComputedStyle(t);
+  return contentHeight(t) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) > 1.5 * parseFloat(cs.lineHeight);
+}
+
+/** Grow the box with its text (CSS caps it). Call after every change of its value. */
+function fitInput() {
+  const t = $("#input"), msgs = $("#messages");
+  const atBottom = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 40;
+  t.style.height = "";
+  if (t.value) {
+    const need = contentHeight(t) + t.offsetHeight - t.clientHeight; // + border
+    if (need > t.offsetHeight) t.style.height = need + "px";
+  }
+  $("#multiHint").hidden = !isMultiLine(t);
+  if (atBottom) scrollDown();
+}
+
 // ------------------------------------------------------------------ sending
 async function send({ text, lessonId, lesson, task } = {}) {
   if (lesson) lessonId = lesson.id || "__topic";
@@ -248,6 +284,7 @@ async function send({ text, lessonId, lesson, task } = {}) {
     images = state.pendingImages.slice();
     if (!text && !images.length) return;
     $("#input").value = "";
+    fitInput();
     clearAttachments();
     const m = { kind: "user", content: text, localImages: images };
     s.messages.push(m);
@@ -508,9 +545,12 @@ async function startMic() {
     onCommit: (text) => {
       const inp = $("#input");
       inp.value = (inp.value.trim() ? inp.value.trimEnd() + " " : "") + text;
+      fitInput();
+      inp.scrollTop = inp.scrollHeight;
       state.lastCommitAt = performance.now();
     },
   });
+  live.gate = MIC_GATES[prefs.micGate];
   state.live = live;
   try {
     await live.start();
@@ -795,6 +835,13 @@ async function init() {
   $("#autoSend").onchange = (e) => { prefs.autoSend = e.target.checked; savePrefs(); };
   $("#autoDelay").onchange = (e) => { prefs.autoDelay = e.target.value; savePrefs(); };
 
+  $("#micGate").value = prefs.micGate;
+  $("#micGate").onchange = (e) => {
+    prefs.micGate = e.target.value;
+    savePrefs();
+    if (state.live) state.live.gate = MIC_GATES[prefs.micGate];
+  };
+
   $("#newChat").onclick = newSession;
 
   // pictures: button, paste and drag & drop
@@ -944,15 +991,21 @@ async function init() {
   };
 
   const input = $("#input");
-  input.addEventListener("input", () => (state.lastKeyAt = performance.now()));
+  input.addEventListener("input", () => { state.lastKeyAt = performance.now(); fitInput(); });
+  window.addEventListener("resize", fitInput);
+  fitInput(); // the browser may restore text on reload
+  // Enter sends a single line only; with several lines it stays a newline and "Senden" sends
   input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !isMultiLine(input)) { e.preventDefault(); send(); }
   });
   // Enter anywhere (outside other controls) sends what the mic wrote
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.shiftKey || e.target.closest("textarea, input, select, button, dialog")) return;
     e.preventDefault();
-    send();
+    if (!isMultiLine(input)) return send();
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+    input.scrollTop = input.scrollHeight;
   });
   // browsers need a click before audio can start
   document.addEventListener("click", () => state.live?.ctx?.state === "suspended" && state.live.ctx.resume(), { capture: true });

@@ -99,6 +99,7 @@ header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; bord
 .input-row { display: flex; gap: 10px; align-items: flex-end; }
 textarea { flex: 1; resize: none; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; max-height: 200px; }
 textarea:focus { outline: 2px solid var(--user); outline-offset: -1px; }
+#input { box-sizing: border-box; line-height: 1.3; max-height: 40vh; } /* fitInput() needs a numeric line-height */
 #mic { position: relative; width: 48px; height: 48px; border-radius: 50%; font-size: 20px; padding: 0; }
 #mic.on { background: var(--accent); border-color: var(--accent); }
 #mic .ring { position: absolute; inset: -4px; border-radius: 50%; border: 3px solid var(--accent); opacity: 0; transition: opacity .1s, transform .1s; pointer-events: none; }
