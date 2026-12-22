@@ -8,11 +8,12 @@ from fastapi import APIRouter, HTTPException, Request
 
 from .. import dictionary as wb
 from .. import llm, prompts
-from ..history import active_lesson, llm_messages
+from ..history import active_lesson, corrections, lesson_progress, llm_messages
 from ..pictures import save_images
 from ..settings import REASONING
 from ..sse import event_stream
 from ..storage import add_message, get_session, q, session_messages
+from ..wishes import standing_wishes
 
 router = APIRouter()
 
@@ -61,6 +62,8 @@ async def chat(sid: str, request: Request):
 
     history = session_messages(sid)
     msgs = llm_messages(session, history)
+    if exercise_id == "mistakes" and (made := corrections(history)):  # from the whole chat, not only its end
+        msgs[-1]["content"] += f"\n\n[Corrections you gave me in this chat:\n{made}]"
     if not exercise_id and not lesson_id and not body.get("lesson_topic") and msgs[-1]["role"] == "user":
         note = ""
         facts = wb.facts(str(body.get("text", "")), max_words=12)
@@ -69,7 +72,9 @@ async def chat(sid: str, request: Request):
         lesson_meta = active_lesson(history)
         if lesson_meta:  # keep the class on track: without this the model drifts back to plain chat
             effort = lesson_meta.get("thinking") or effort
-            note += "\n\n" + prompts.lesson_reminder(lesson_meta)
+            note += "\n\n" + prompts.lesson_reminder(lesson_meta, lesson_progress(history))
+        elif wishes := await standing_wishes(history):  # without this the model forgets them after a few turns
+            note += "\n\n" + prompts.wishes_note(wishes)
         if note:
             last = msgs[-1]
             if isinstance(last["content"], str):

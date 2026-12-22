@@ -304,10 +304,35 @@ def lesson_request(lesson: dict | None, level: str, minutes: int = 5, topic: str
     return "\n".join(lines)
 
 
-def lesson_reminder(meta: dict) -> str:
+def lesson_reminder(meta: dict, progress: str = "") -> str:
+    so_far = f" So far: {progress}." if progress else ""
     return (f"[Class in progress: the {meta.get('minutes', 5)}-minute lesson \"{meta.get('title', '')}\" from my "
             "lesson request above. My message is my answer for the CURRENT step. If that step is graded, mark each "
             "item ✅/❌ and write \"**Punkte: X/Y**\"; otherwise correct me briefly. Then go on with the NEXT step "
             "of the plan (with its \"Schritt N von M\" label) and stop where it asks me something. Do not skip "
             "graded steps. In the role-play just answer in character, and after its last exchange go on to the "
-            "next step yourself. If I write \"weiter\", skip to the next step.]")
+            f"next step yourself. If I write \"weiter\", skip to the next step.{so_far}]")
+
+
+WISHES_PROMPT = """Below are messages a German learner sent to a tutor, oldest first.
+List the lasting wishes about HOW the tutor should answer or build exercises. Look for:
+- the language of the exercise sentences and the direction of translation
+- word help: which kind, and where it stands
+- format, order and length of the answers
+- what to leave out
+A later wish replaces an earlier one it contradicts. Leave out topics, single questions, numbers of items that were
+asked for once, and the learner's answers to exercises.
+Write one line for each kind of thing the learner asks the tutor for (new sentences, a dialogue, a correction, an
+explanation), at most 4 lines, in short, concrete English. Put ALL wishes about that kind into its one line, in the
+order the parts should appear. Extras such as word help belong to the thing they come with and never get their own line.
+Form: "- When I ask for <thing>: <how it should look>", e.g.
+"- When I ask for a dialogue: short lines, the English meaning under each line."
+Only list what the learner really said, never add a wish of your own. Word help "on top of" or "above the sentences"
+means one English-German word table before all the sentences, unless they ask for it at each single sentence.
+If there are no such wishes, write exactly NONE."""
+
+
+def wishes_note(wishes: str) -> str:
+    return ("[Note, not a request: how I like your answers in this chat. Use a line below only if my message above asks "
+            "for that kind of thing. If I am just talking or answering, ignore the lines, react and correct as usual, "
+            f"and do not add exercises or word lists. Do not mention this note.\n{wishes}]")

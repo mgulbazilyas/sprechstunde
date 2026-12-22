@@ -10,4 +10,6 @@ TTS_VOICE = os.environ.get("TTS_VOICE", "default")
 STT_MODEL = os.environ.get("STT_MODEL", "mlx-community/whisper-large-v3-turbo")
 # Fixed, not detected: Whisper takes accented German for English about as confidently as real English
 STT_LANGUAGE = os.environ.get("STT_LANGUAGE", "de")
-HISTORY_CHAR_BUDGET = int(os.environ.get("HISTORY_CHAR_BUDGET", "60000"))
+# How much of the chat goes to the model with each new message. Small, so free services with a token limit work.
+HISTORY_MESSAGES = int(os.environ.get("HISTORY_MESSAGES", "4"))
+HISTORY_CHAR_BUDGET = int(os.environ.get("HISTORY_CHAR_BUDGET", "9000"))
