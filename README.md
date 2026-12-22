@@ -11,9 +11,10 @@ A local German speaking tutor for A2–B1 learners. You chat or talk with **Lena
   - 💬 **Chat** gives full answers with grammar explanations.
   - 🎙️ **Gespräch** keeps the mic on, shows live text while you speak, and Lena answers in 1–3 short spoken sentences. You can still type.
   - Switching modes in the middle of a chat adds a note to the history, and Lena follows the latest one.
+  - Lena keeps your wishes about her answers ("vocabulary above the sentences", "sentences in English") for the whole chat.
 - **Corrections that teach.** Every German message gets a "✏️ Besser:" line plus up to three short fixes in English: ❗ marks a serious mistake, · a small one.
 - **Live speech-to-text** with Whisper large-v3-turbo on the Apple GPU (MLX). Grey text appears while you speak, and each phrase is committed when you pause.
-- **Mic sensitivity:** keyboard taps are ignored, and you choose how loud your voice must be (🎤 menu), so murmuring is not written down.
+- **Mic sensitivity:** keyboard taps are ignored, and you choose how loud your voice must be (⚙️ Einstellungen), so murmuring is not written down.
 - **Auto-send** after a pause you choose (2–8 s), so stopping to think doesn't send half a sentence. Or turn it off and press Enter (a single line only; several lines are sent with **Senden**).
 - **German voice** (Ollama `phonon:de`):
   - Every reply has a ▶ button, and any selected text gets a floating ▶ button.
@@ -47,7 +48,7 @@ A local German speaking tutor for A2–B1 learners. You chat or talk with **Lena
 
 - A Mac with Apple Silicon. Speech recognition uses [mlx-whisper](https://github.com/ml-explore/mlx-examples/tree/main/whisper); everything else runs anywhere.
 - [Ollama](https://ollama.com) with:
-  - a chat model. Developed with a 35B Qwen model, but any good multilingual model works; set it with `CHAT_MODEL`.
+  - a chat model. Developed with a 35B Qwen model, but any good multilingual model works; choose it in ⚙️ Einstellungen.
   - the German voice: `ollama pull phonon:de`
 - Python 3.11+ and `ffmpeg`.
 
@@ -58,20 +59,33 @@ git clone https://github.com/mgulbazilyas/sprechstunde.git
 cd sprechstunde
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/build_dictionary.py   # downloads ~100 MB of Wiktionary data, builds data/dictionary.db (~140 MB, about 30 s)
-CHAT_MODEL=your-ollama-model ./run.sh
+./run.sh
 ```
 
-Open http://127.0.0.1:3002 and allow the microphone. The first start downloads the Whisper model (about 1.6 GB) and takes a minute.
+Open http://127.0.0.1:3002 and allow the microphone. The first start downloads the Whisper model (about 1.6 GB) and takes a minute. Then open ⚙️ Einstellungen and choose who answers.
 
-### Settings (environment variables)
+### Settings
+
+**⚙️ Einstellungen** in the sidebar holds your level, the speaking speed, the mic options and who answers:
+
+- **Ollama:** runs on your computer, pick any installed model.
+- **Groq:** free with limits. Get a key at [console.groq.com/keys](https://console.groq.com/keys).
+- **Eigene Adresse:** any OpenAI-compatible base URL.
+
+With Groq or your own address, your messages and pictures are sent to that service. The API key is saved in the system keychain (Mac Keychain, Windows Credential Manager), only for the address you entered it for, and is never sent back to the page. Who answers can be changed only on the computer that runs the app (`http://127.0.0.1:3002`), not through a shared link. The German voice still comes from Ollama.
+
+Advanced options are environment variables. They win over the saved settings:
+
 
 | Variable | Default | |
 |---|---|---|
-| `CHAT_MODEL` | `qwen4:35b-dflash2-100k` | any Ollama chat model |
+| `CHAT_MODEL` | `qwen4:35b-dflash2-100k` | fixes the Ollama model |
 | `CHAT_REASONING_EFFORT` | `none` | thinking for normal replies (`none` keeps them fast) |
+| `HISTORY_MESSAGES` | `4` | earlier messages sent with each new one (short ones: up to 10); the chat itself is always saved in full |
+| `HISTORY_CHAR_BUDGET` | `9000` | most characters of earlier messages sent; raise both for a local model with a big context |
 | `TTS_MODEL` | `phonon:de` | German text-to-speech in Ollama |
 | `STT_MODEL` | `mlx-community/whisper-large-v3-turbo` | MLX Whisper model |
-| `OLLAMA_URL` | `http://127.0.0.1:11434` | |
+| `OLLAMA_URL` | `http://127.0.0.1:11434` | fixes the Ollama address |
 | `PORT` | `3002` | |
 | `DB_PATH` | `data/chat.db` | where chats are saved (pictures go in `uploads/` next to it) |
 | `DICT_PATH` | `data/dictionary.db` | the built dictionary (the app works without it) |

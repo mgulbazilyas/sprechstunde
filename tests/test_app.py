@@ -5,11 +5,12 @@ import unittest
 
 import numpy as np
 
-from support import DATA, FakeLLM, FakeWhisper, events, segment
+from support import DATA, LLM_URL, FakeKeychain, FakeLLM, FakeWhisper, events, segment
 
 from fastapi.testclient import TestClient
 
 import server
+from sprechstunde import llm, providers
 
 PNG = "data:image/png;base64," + base64.b64encode(b"\x89PNG fake").decode()
 
@@ -17,7 +18,7 @@ PNG = "data:image/png;base64," + base64.b64encode(b"\x89PNG fake").decode()
 class AppTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.http = TestClient(server.app)
+        cls.http = TestClient(server.app, base_url="http://127.0.0.1:3002")
 
     def setUp(self):
         FakeLLM.reset()
@@ -87,7 +88,7 @@ class Chat(AppTest):
     def test_model_error(self):
         FakeLLM.status = 404
         sid = self.new_chat()
-        self.assertIn("LLM HTTP 404", self.say(sid)[-1]["error"])
+        self.assertIn("gibt es hier nicht", self.say(sid)[-1]["error"])
         self.assertEqual(self.messages(sid)[-1]["kind"], "user")
 
     def test_half_an_answer_is_kept(self):
@@ -100,14 +101,49 @@ class Chat(AppTest):
         sid = self.new_chat()
         self.assertEqual(self.http.post(f"/api/sessions/{sid}/chat", json={"text": " "}).status_code, 400)
 
-    def test_history_is_cut_to_the_budget(self):
+    def test_only_the_last_messages_are_sent(self):
         sid = self.new_chat()
-        for i in range(5):
-            self.say(sid, f"{i}" + "x" * 20000)
+        self.say(sid, exercise_id=self.http.get("/api/config").json()["exercises"]["exercises"][0]["id"])
+        for i in range(6):
+            self.say(sid, "x" * 800 + f"Nummer {i}")
         sent = self.sent()["messages"]
-        self.assertLessEqual(sum(len(m["content"]) for m in sent[1:]), 60000)
+        self.assertEqual([m["role"] for m in sent], ["system", "user", "assistant", "user", "assistant", "user"])
+        self.assertIn("chat mode", sent[1]["content"])  # the notes from the part left out
+        self.assertIn("I started this exercise", sent[1]["content"])
+        self.assertTrue(sent[1]["content"].endswith("Nummer 3"))
+        self.assertTrue(sent[-1]["content"].endswith("Nummer 5"))
+        self.assertEqual(len(self.messages(sid)), 15)  # nothing is deleted from the chat itself
+
+    def test_quick_talk_keeps_more_messages(self):
+        sid = self.new_chat("conversation")
+        for i in range(9):
+            self.say(sid, f"Nummer {i}")
+        sent = self.sent()["messages"]
+        self.assertEqual(len(sent), 12)  # system, 10 messages, the new one
+        self.assertIn("conversation mode", sent[1]["content"])
+
+    def test_mistakes_come_from_the_whole_chat(self):
+        sid = self.new_chat()
+        FakeLLM.deltas = [{"content": "✏️ Besser: Ich bin gegangen.\nSuper!"}]
+        self.say(sid, "Ich habe gegangen")
+        FakeLLM.deltas = [{"content": "x" * 3000}]
+        for _ in range(5):
+            self.say(sid, "Hallo")
+        self.say(sid, exercise_id="mistakes")
+        self.assertIn("[Corrections you gave me in this chat:\n✏️ Besser: Ich bin gegangen.]",
+                      self.sent()["messages"][-1]["content"])
+
+    def test_long_messages_are_shortened(self):
+        sid = self.new_chat()
+        FakeLLM.deltas = [{"content": "das Wort\n" * 3000}]
+        self.say(sid, "Eins")
+        self.say(sid, "Zwei")
+        self.say(sid, "x" * 12000)
+        sent = self.sent()["messages"]
         self.assertEqual(sent[1]["role"], "user")
-        self.assertTrue(sent[-1]["content"].startswith("4"))
+        self.assertLess(sum(len(m["content"]) for m in sent[1:-1]), 9200)
+        self.assertIn("rest left out", sent[-2]["content"])
+        self.assertEqual(len(sent[-1]["content"]), 12000)  # the new message is never cut
 
     def test_pictures(self):
         sid = self.new_chat()
@@ -120,6 +156,51 @@ class Chat(AppTest):
         self.assertFalse((DATA / "uploads" / name).exists())
         r = self.http.post(f"/api/sessions/{self.new_chat()}/chat", json={"images": ["data:text/html;base64,AAAA"]})
         self.assertEqual(r.status_code, 400)
+
+
+class Wishes(AppTest):
+    WISH = "Please put the vocabulary above the sentences"
+
+    def test_wish_is_repeated_and_collected_once(self):
+        sid = self.new_chat()
+        self.say(sid, self.WISH)
+        self.assertEqual(len(FakeLLM.requests), 1)  # the wish itself needs no extra request
+        FakeLLM.deltas = [{"content": "Here:\n- Vocabulary above the sentences"}]
+        self.say(sid, "Mehr bitte")
+        self.assertEqual(len(FakeLLM.requests), 3)
+        self.assertIn(self.WISH, FakeLLM.requests[1]["body"]["messages"][1]["content"])
+        last = self.sent()["messages"][-1]["content"]
+        self.assertTrue(last.startswith("Mehr bitte"))
+        self.assertIn("\n- Vocabulary above the sentences]", last)
+        self.say(sid, "Noch mehr")
+        self.assertEqual(len(FakeLLM.requests), 4)  # saved, not collected again
+        self.assertIn("- Vocabulary above the sentences", self.sent()["messages"][-1]["content"])
+        self.assertEqual([m["content"] for m in self.messages(sid) if m["kind"] == "user"],
+                         [self.WISH, "Mehr bitte", "Noch mehr"])
+
+    def test_no_wishes(self):
+        sid = self.new_chat()
+        self.say(sid, "What does this word mean?")
+        FakeLLM.deltas = [{"content": "NONE"}]
+        self.say(sid, "Danke")
+        self.assertEqual(self.sent()["messages"][-1]["content"], "Danke")
+        self.say(sid, "Gut")
+        self.assertEqual(len(FakeLLM.requests), 4)
+
+    def test_normal_talk_and_long_answers_cost_nothing(self):
+        sid = self.new_chat()
+        for text in ("Ich gehe heute einkaufen", "Das ist ein Satz. " * 30, "Gut"):
+            self.say(sid, text)
+        self.assertEqual(len(FakeLLM.requests), 3)
+
+    def test_error_while_collecting_does_not_stop_the_chat(self):
+        sid = self.new_chat()
+        self.say(sid, self.WISH)
+        FakeLLM.status = 500
+        self.say(sid, "Mehr bitte")
+        FakeLLM.status, FakeLLM.deltas = 200, [{"content": "- Vocabulary first"}]
+        self.say(sid, "Mehr bitte")
+        self.assertIn("- Vocabulary first", self.sent()["messages"][-1]["content"])
 
 
 class LessonsAndExercises(AppTest):
@@ -136,6 +217,21 @@ class LessonsAndExercises(AppTest):
         self.assertEqual(self.messages(sid)[-2]["content"], "Meine Antwort")  # ... which is not saved
         self.say(sid, "Danke")
         self.assertEqual((self.sent()["reasoning_effort"], self.sent()["messages"][-1]["content"]), ("none", "Danke"))
+
+    def test_long_lesson_keeps_its_plan_and_scores(self):
+        sid = self.new_chat()
+        lesson = self.http.get("/api/config").json()["lessons"][0]
+        self.say(sid, lesson_id=lesson["id"], minutes=15)
+        FakeLLM.deltas = [{"content": "**Punkte: 2,5/3**\n**Schritt 3 von 7: Erklärung**"}]
+        self.say(sid, "a, b, c")
+        FakeLLM.deltas = [{"content": "Gut!"}]
+        for i in range(9):
+            self.say(sid, f"Antwort {i}")
+        sent = self.sent()["messages"]
+        self.assertEqual(len(sent), 13)  # system, plan, 10 messages, the new one
+        self.assertIn("Lesson plan", sent[1]["content"])
+        self.assertIn("last step started: Schritt 3 von 7: Erklärung", sent[-1]["content"])
+        self.assertIn("2,5/3", sent[-1]["content"])
 
     def test_own_topic(self):
         sid = self.new_chat()
@@ -202,6 +298,91 @@ class Speech(AppTest):
         self.assertEqual(FakeLLM.requests[-1]["body"]["model"], "phonon:de")
         FakeLLM.status = 500
         self.assertEqual(self.http.post("/api/tts", json={"text": "Hallo"}).status_code, 502)
+
+
+class Settings(AppTest):
+    KEY = "sk-very-secret"
+
+    def tearDown(self):
+        (DATA / "settings.json").unlink(missing_ok=True)
+        FakeKeychain.saved.clear()
+
+    def custom(self, **change):
+        return {"provider": "custom", "url": f"{LLM_URL}/v1/", "model": "my-model", "key": self.KEY, **change}
+
+    def test_default_is_ollama(self):
+        r = self.http.get("/api/settings").json()
+        self.assertEqual((r["provider"], r["ollama"]["url"], r["ollama_fixed"]), ("ollama", LLM_URL, ["url"]))
+        self.say(self.new_chat())
+        self.assertIsNone(FakeLLM.requests[-1]["key"])
+
+    def test_own_address_is_used_and_the_key_stays_secret(self):
+        r = self.http.put("/api/settings", json=self.custom())
+        self.assertEqual(r.status_code, 200)
+        self.say(self.new_chat())
+        self.assertEqual((self.sent()["model"], FakeLLM.requests[-1]["key"]), ("my-model", f"Bearer {self.KEY}"))
+        seen = self.http.get("/api/settings")
+        self.assertTrue(seen.json()["custom"]["has_key"])
+        self.assertNotIn(self.KEY, seen.text + r.text + (DATA / "settings.json").read_text())
+
+    def test_key_is_not_sent_to_another_address(self):
+        self.http.put("/api/settings", json=self.custom())
+        self.http.put("/api/settings", json=self.custom(url=LLM_URL.replace("127.0.0.1", "localhost") + "/v1", key=""))
+        self.say(self.new_chat())
+        self.assertIsNone(FakeLLM.requests[-1]["key"])
+
+    def test_forget_key(self):
+        self.http.put("/api/settings", json=self.custom())
+        self.http.post("/api/settings/forget-key", json=self.custom(key=""))
+        self.assertFalse(self.http.get("/api/settings").json()["custom"]["has_key"])
+
+    def test_only_on_this_computer(self):
+        for headers in ({"Host": "x.trycloudflare.com"}, {"Cf-Connecting-Ip": "1.2.3.4"}, {"Origin": "https://evil.example"}):
+            for method, path in (("PUT", ""), ("POST", "/test"), ("POST", "/models"), ("POST", "/forget-key")):
+                r = self.http.request(method, f"/api/settings{path}", json=self.custom(), headers=headers)
+                self.assertEqual(r.status_code, 403, (headers, path))
+            seen = self.http.get("/api/settings", headers=headers).json()
+            self.assertEqual(set(seen), {"local", "port", "provider", "model"})
+        self.assertEqual(self.http.put("/api/settings", content="{}").status_code, 415)
+        self.assertEqual(FakeLLM.requests, [])
+
+    def test_bad_values(self):
+        for change in ({"url": "http://api.example.com/v1"}, {"url": "ftp://x"}, {"url": "nonsense"}, {"model": " "},
+                       {"url": "https://user:pw@x.com"}, {"provider": "x"}, {"key": "with space"},
+                       {"provider": "groq", "key": ""}):
+            self.assertEqual(self.http.put("/api/settings", json=self.custom(**change)).status_code, 400, change)
+
+    def test_models_and_connection(self):
+        self.assertEqual(self.http.post("/api/settings/models", json=self.custom()).json(), {"models": ["a", "z"]})
+        self.assertEqual(self.http.post("/api/settings/models", json={"provider": "ollama"}).json(), {"models": ["b"]})
+        self.assertEqual(self.http.post("/api/settings/test", json=self.custom()).json(), {"ok": True})
+        FakeLLM.status = 401
+        r = self.http.post("/api/settings/test", json=self.custom())
+        self.assertEqual(r.status_code, 502)
+        self.assertIn("API-Schlüssel", r.json()["detail"])
+        r = self.http.post("/api/settings/test", json=self.custom(url="http://127.0.0.1:1/v1"))
+        self.assertIn("Keine Verbindung", r.json()["detail"])
+
+    def test_limit_reached(self):
+        FakeLLM.status = 429
+        self.assertIn("in etwa 2 Minuten", self.say(self.new_chat())[-1]["error"])
+
+    def test_server_without_thinking_setting(self):
+        FakeLLM.no_thinking = True
+        self.assertTrue(self.say(self.new_chat())[-1]["done"])
+        self.assertNotIn("reasoning_effort", self.sent())
+
+    def test_groq_thinking(self):
+        def fields(model, effort):
+            return providers.Provider("groq", providers.GROQ_URL, model).thinking(effort)
+        self.assertEqual(fields("qwen/qwen3.8-27b", "none"), {"reasoning_effort": "none"})
+        self.assertEqual(fields("qwen/qwen3.8-27b", "high"), {"reasoning_effort": "high", "reasoning_format": "parsed"})
+        self.assertEqual(fields("openai/gpt-oss-120b", "none"), {"reasoning_effort": "low"})
+        self.assertEqual(fields("llama-x", "low"), {})
+
+    def test_key_is_removed_from_error_texts(self):
+        p = providers.Provider("custom", "https://x/v1", "m", self.KEY)
+        self.assertNotIn(self.KEY, llm.error_text(p, 500, f"bad {self.KEY}", None))
 
 
 class Page(AppTest):

@@ -4,3 +4,4 @@ data/chat.db
 data/uploads/
 data/raw/
 data/dictionary.db
+data/settings.json

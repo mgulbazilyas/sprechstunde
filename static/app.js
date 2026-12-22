@@ -1,6 +1,7 @@
 import { LiveSession, MIC_GATES } from "/static/live.js";
 import { marked } from "/static/vendor/marked.esm.js";
 import DOMPurify from "/static/vendor/purify.js";
+import { initSettings } from "/static/settings.js";
 
 marked.setOptions({ gfm: true, breaks: true });
 
@@ -267,7 +268,6 @@ function fitInput() {
     const need = contentHeight(t) + t.offsetHeight - t.clientHeight; // + border
     if (need > t.offsetHeight) t.style.height = need + "px";
   }
-  $("#multiHint").hidden = !isMultiLine(t);
   if (atBottom) scrollDown();
 }
 
@@ -843,6 +843,7 @@ async function init() {
   };
 
   $("#newChat").onclick = newSession;
+  initSettings();
 
   // pictures: button, paste and drag & drop
   $("#attach").onclick = () => $("#fileInput").click();

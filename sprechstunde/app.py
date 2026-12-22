@@ -8,10 +8,11 @@ from fastapi.staticfiles import StaticFiles
 from . import speech
 from .paths import STATIC
 from .routes import chat, explain, pages, sessions
+from .routes import settings as settings_routes
 from .routes import speech as speech_routes
 
 app = FastAPI(title="Sprechstunde")
-for part in (sessions, chat, speech_routes, explain, pages):
+for part in (sessions, chat, speech_routes, explain, settings_routes, pages):
     app.include_router(part.router)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 

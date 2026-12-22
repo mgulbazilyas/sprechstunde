@@ -17,9 +17,7 @@
       <button id="openExplain">🔍 Satz erklären</button>
       <button id="openExercises">🧩 Übungen</button>
       <button id="openLessons">📘 Lektionen</button>
-      <label class="row">Niveau
-        <select id="level"></select>
-      </label>
+      <button id="openSettings">⚙️ Einstellungen</button>
     </div>
   </aside>
 
@@ -34,13 +32,6 @@
         <button data-mode="conversation">🎙️ Gespräch</button>
       </div>
       <button id="voiceToggle" title="Antworten automatisch vorlesen">🔈 Vorlesen</button>
-      <select id="rate" title="Sprechtempo">
-        <option value="1">Tempo 1×</option>
-        <option value="0.9">Tempo 0.9×</option>
-        <option value="0.8">Tempo 0.8×</option>
-        <option value="0.7">Tempo 0.7×</option>
-        <option value="0.6">Tempo 0.6×</option>
-      </select>
     </header>
 
     <section id="messages" aria-live="polite"></section>
@@ -56,21 +47,6 @@
         <button id="send" class="primary">Senden</button>
       </div>
       <div class="options">
-        <label><input type="checkbox" id="autoSend" /> Automatisch senden nach</label>
-        <select id="autoDelay">
-          <option value="2">2 s</option>
-          <option value="3">3 s</option>
-          <option value="4">4 s</option>
-          <option value="6">6 s</option>
-          <option value="8">8 s</option>
-        </select>
-        <span>Pause</span>
-        <select id="micGate" title="Mikrofon-Empfindlichkeit: wie laut du sprechen musst">
-          <option value="low">🎤 nur laute Stimme</option>
-          <option value="normal">🎤 normal</option>
-          <option value="high">🎤 auch leise Stimme</option>
-        </select>
-        <span id="multiHint" hidden>Mehrere Zeilen: mit „Senden“ abschicken</span>
         <span id="countdown"></span>
         <span id="status"></span>
       </div>
@@ -152,6 +128,76 @@
       <p class="hint">Ein Thema anklicken startet sofort (dein Text oben wird als Fokus mitgeschickt). Ohne Thema: einfach "Start".</p>
       <div id="topicList"></div>
     </div>
+  </dialog>
+
+  <dialog id="settings">
+    <form method="dialog" class="dialog-head">
+      <strong>⚙️ Einstellungen</strong>
+      <button aria-label="Schließen">✕</button>
+    </form>
+    <section class="set">
+      <h3>Lernen</h3>
+      <label class="set-row"><span>Niveau <small>für diesen Chat</small></span>
+        <select id="level"></select>
+      </label>
+      <label class="set-row"><span>Sprechtempo <small>speaking speed</small></span>
+        <select id="rate" title="Sprechtempo">
+          <option value="1">1×</option>
+          <option value="0.9">0.9×</option>
+          <option value="0.8">0.8×</option>
+          <option value="0.7">0.7×</option>
+          <option value="0.6">0.6×</option>
+        </select>
+      </label>
+    </section>
+    <section class="set">
+      <h3>Schreiben und Mikrofon</h3>
+      <label class="set-row"><span>Automatisch senden <small>nach einer Sprechpause</small></span>
+        <input type="checkbox" id="autoSend" />
+      </label>
+      <label class="set-row"><span>Pause bis zum Senden</span>
+        <select id="autoDelay">
+          <option value="2">2 s</option>
+          <option value="3">3 s</option>
+          <option value="4">4 s</option>
+          <option value="6">6 s</option>
+          <option value="8">8 s</option>
+        </select>
+      </label>
+      <label class="set-row"><span>Mikrofon <small>wie laut du sprechen musst</small></span>
+        <select id="micGate" title="Mikrofon-Empfindlichkeit: wie laut du sprechen musst">
+          <option value="low">🎤 nur laute Stimme</option>
+          <option value="normal">🎤 normal</option>
+          <option value="high">🎤 auch leise Stimme</option>
+        </select>
+      </label>
+      <p class="set-note">Enter sendet eine einzelne Zeile. Mehrere Zeilen schickst du mit „Senden“ ab.</p>
+    </section>
+    <section class="set">
+      <h3>Wer antwortet?</h3>
+      <p id="aiRemote" class="set-note" hidden></p>
+      <form id="aiForm" hidden>
+        <div class="seg" id="aiProvider" role="radiogroup" aria-label="Anbieter">
+          <button type="button" data-v="ollama">Ollama</button><button type="button" data-v="groq">Groq (kostenlos)</button><button type="button" data-v="custom">Eigene Adresse</button>
+        </div>
+        <p id="aiAbout" class="set-note"></p>
+        <label class="set-field" id="aiUrlRow">Adresse
+          <input id="aiUrl" type="url" placeholder="https://api.example.com/v1" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="set-field" id="aiKeyRow"><span>API-Schlüssel <a id="aiKeyLink" href="https://console.groq.com/keys" target="_blank" rel="noopener">Schlüssel holen ↗</a> <button type="button" id="aiForget">Schlüssel löschen</button></span>
+          <input id="aiKey" type="password" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="set-field">Modell
+          <input id="aiModel" autocomplete="off" spellcheck="false" />
+          <select id="aiModelPick" aria-label="Modell auswählen" hidden></select>
+        </label>
+        <div class="set-actions">
+          <span id="aiStatus" role="status"></span>
+          <button type="button" id="aiTest">Testen</button>
+          <button type="submit" class="primary">Speichern</button>
+        </div>
+      </form>
+    </section>
   </dialog>
 
   <script type="module" src="/static/app.js"></script>

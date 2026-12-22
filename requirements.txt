@@ -3,3 +3,4 @@ uvicorn[standard]>=0.30
 httpx>=0.27
 numpy>=1.26
 mlx-whisper>=0.4  # Apple Silicon only; live speech-to-text
+keyring>=25  # API key in the Mac Keychain / Windows Credential Manager

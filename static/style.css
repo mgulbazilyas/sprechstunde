@@ -33,8 +33,6 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .session:hover .del { visibility: visible; }
 .side-footer { display: flex; flex-direction: column; gap: 8px; }
 .side-footer button { background: #2c3a41; color: var(--side-text); border-color: #3d4d55; }
-.side-footer .row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
-.side-footer select { background: #2c3a41; color: var(--side-text); border: 1px solid #3d4d55; border-radius: 6px; padding: 4px; }
 
 /* main */
 main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
@@ -72,7 +70,6 @@ header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; bord
 .msg.error { align-self: center; color: #a33; font-size: 14px; }
 .msg .say { display: inline-block; margin-top: 8px; font-size: 13px; padding: 3px 10px; border-radius: 14px; color: var(--user); border-color: var(--line); background: #fff; }
 .msg .say:hover, .msg .say.on { border-color: var(--accent); color: var(--accent); }
-#rate { border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; background: var(--panel); }
 #selTools { position: fixed; z-index: 1000; display: flex; gap: 4px; }
 #selTools[hidden] { display: none; }
 #selTools button { font-size: 13px; padding: 4px 12px; border-radius: 16px; background: var(--ink); color: #fff; border: 0; box-shadow: 0 3px 12px rgba(0,0,0,.25); }
@@ -105,8 +102,8 @@ textarea:focus { outline: 2px solid var(--user); outline-offset: -1px; }
 #mic .ring { position: absolute; inset: -4px; border-radius: 50%; border: 3px solid var(--accent); opacity: 0; transition: opacity .1s, transform .1s; pointer-events: none; }
 #mic.paused { background: #ccc; border-color: #bbb; }
 #send { height: 48px; }
-.options { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); margin-top: 8px; padding-left: 58px; }
-.options select { border: 1px solid var(--line); border-radius: 6px; padding: 2px; }
+.options { display: flex; gap: 8px; font-size: 13px; color: var(--muted); }
+.options > :not(:empty) { margin-top: 8px; }
 #countdown { color: var(--accent); font-weight: 600; }
 #status { margin-left: auto; }
 
@@ -160,7 +157,7 @@ dialog { border: 0; border-radius: 14px; padding: 0; width: min(720px, 92vw); ma
   #title { flex: 1 1 calc(100% - 60px); font-size: 15px; }
   .modes { order: 3; flex: 1 1 auto; }
   .modes button { flex: 1; padding: 6px 4px; white-space: nowrap; font-size: 14px; }
-  #voiceToggle, #rate { order: 4; font-size: 13px; padding: 5px 6px; white-space: nowrap; }
+  #voiceToggle { order: 4; font-size: 13px; padding: 5px 6px; white-space: nowrap; }
 
   #messages { padding: 12px 10px; }
   .msg, .lesson-card { max-width: 94%; }
@@ -174,8 +171,6 @@ dialog { border: 0; border-radius: 14px; padding: 0; width: min(720px, 92vw); ma
   textarea { font-size: 16px; padding: 8px 10px; } /* 16px stops iOS zooming in */
   #mic { width: 44px; height: 44px; flex: none; }
   #send { height: 44px; padding: 6px 10px; }
-  .options { padding-left: 0; flex-wrap: wrap; row-gap: 4px; }
-  #status { margin-left: 0; width: 100%; }
 
   dialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
   #explain { width: 100vw; max-height: 100dvh; }
@@ -209,6 +204,7 @@ main.dropping { outline: 3px dashed var(--accent); outline-offset: -8px; }
 @media (pointer: coarse) {
   #selTools { gap: 8px; left: 0; right: 0; bottom: calc(8px + env(safe-area-inset-bottom)); width: fit-content; margin: 0 auto; }
   #selTools button { font-size: 15px; padding: 9px 14px; border-radius: 20px; white-space: nowrap; }
+  #selPlay.on ~ button { display: none; } /* while reading aloud, keep the text box free */
 }
 
 /* dictionary */
@@ -232,3 +228,28 @@ main.dropping { outline: 3px dashed var(--accent); outline-offset: -8px; }
 .dict-src { font-size: 11px; color: var(--muted); padding: 0 18px 12px; margin: 0; }
 .check-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
 @media (max-width: 760px) { .dict-in { padding: 10px; } #dictOut { padding: 4px 10px; } .dict-in input { font-size: 16px; } }
+
+/* settings */
+#settings { width: min(560px, 92vw); max-height: 88vh; }
+.set { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.set:last-child { border-bottom: 0; }
+.set h3 { margin: 0 0 6px; font-size: 15px; }
+.set-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px; }
+.set small, .set-note { color: var(--muted); font-size: 13px; }
+.set-note { margin: 8px 0; line-height: 1.45; }
+.set-row input[type=checkbox] { width: 20px; height: 20px; }
+.set select, .set-field input { font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: #fff; color: inherit; }
+.set-field { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 14px; }
+.set-field[hidden] { display: none; }
+.set-field input, .set-field select { width: 100%; font-size: 16px; }
+.set-field [hidden] { display: none; }
+.set-field a { color: var(--user); margin-left: 8px; }
+.set-field button { font-size: 12px; padding: 1px 8px; margin-left: 8px; }
+.set-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+#aiStatus { flex: 1; font-size: 14px; color: var(--muted); }
+#aiStatus.ok { color: #2c7a4b; }
+#aiStatus.bad { color: #a33; }
+@media (max-width: 760px) {
+  #settings { width: 100vw; max-height: 100dvh; }
+  #aiProvider button { padding: 7px 9px; font-size: 14px; }
+}

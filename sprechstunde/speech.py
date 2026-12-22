@@ -7,7 +7,8 @@ import httpx
 import numpy as np
 from fastapi import HTTPException
 
-from .settings import OLLAMA, STT_LANGUAGE, STT_MODEL, TTS_MODEL, TTS_VOICE
+from .providers import ollama_url
+from .settings import STT_LANGUAGE, STT_MODEL, TTS_MODEL, TTS_VOICE
 
 _stt_lock = threading.Lock()
 
@@ -44,7 +45,7 @@ async def speak(text: str) -> bytes:
     """German speech as WAV."""
     async with httpx.AsyncClient(timeout=60) as client:
         r = await client.post(
-            f"{OLLAMA}/v1/audio/speech",
+            f"{ollama_url()}/v1/audio/speech",
             json={"model": TTS_MODEL, "input": text, "voice": TTS_VOICE, "response_format": "wav"},
         )
     if r.status_code != 200:

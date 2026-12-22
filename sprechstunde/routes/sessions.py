@@ -8,7 +8,6 @@ from fastapi import APIRouter, HTTPException, Request
 from .. import dictionary as wb
 from .. import prompts
 from ..paths import UPLOAD_DIR
-from ..settings import CHAT_MODEL
 from ..storage import add_message, get_session, q, session_messages
 
 router = APIRouter()
@@ -21,7 +20,6 @@ def config():
         "default_level": prompts.DEFAULT_LEVEL,
         "lessons": prompts.lesson_index(),
         "exercises": prompts.exercises(),
-        "model": CHAT_MODEL,
         "dictionary": wb.available(),
     }
 
