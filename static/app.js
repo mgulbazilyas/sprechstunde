@@ -18,7 +18,7 @@ prefs.autoSend ??= false;
 prefs.autoDelay ??= "3";
 prefs.micGate ??= "normal";
 
-/** Phones and tablets: no auto-focus (it pops up the keyboard), selection buttons below the native menu. */
+/** Phones and tablets: no auto-focus (it pops up the keyboard), selection buttons at the bottom edge, away from the native menu. */
 const isTouch = matchMedia("(pointer: coarse)").matches;
 const autoFocus = (node) => { if (!isTouch) node?.focus(); };
 
@@ -901,13 +901,15 @@ async function init() {
     if (sel.anchorNode && sel.anchorNode.parentElement?.closest("textarea, input")) return hideTools();
     const host = document.querySelector("dialog[open]") || document.body; // a modal dialog covers the page
     if (tools.parentElement !== host) host.append(tools);
-    const r = sel.getRangeAt(0).getBoundingClientRect();
-    tools.style.left = `${Math.max(8, Math.min(window.innerWidth - 230, r.left + r.width / 2 - 110))}px`;
-    // touch screens show their own Copy/Look Up menu above the selection, so ours goes below it
-    const below = touch || r.top <= 48;
-    let top = below ? r.bottom + (touch ? 18 : 8) : r.top - 40;
-    if (below && top > window.innerHeight - 60) top = Math.max(8, r.top - (touch ? 100 : 40));
-    tools.style.top = `${top}px`;
+    // touch screens show their own Copy menu above or below the selection, and a page cannot know which:
+    // there the buttons stay at the bottom edge of the screen (style.css, pointer: coarse)
+    if (!touch) {
+      const r = sel.getRangeAt(0).getBoundingClientRect();
+      tools.style.left = `${Math.max(8, Math.min(window.innerWidth - 230, r.left + r.width / 2 - 110))}px`;
+      let top = r.top <= 48 ? r.bottom + 8 : r.top - 40;
+      if (top > window.innerHeight - 60) top = Math.max(8, r.top - 40);
+      tools.style.top = `${top}px`;
+    }
     tools.dataset.text = text;
     $("#selDict").hidden = text.split(/\s+/).length > 3 || !state.config?.dictionary;
     tools.hidden = false;
@@ -922,8 +924,9 @@ async function init() {
     if (touch) selTimer = setTimeout(showSelButton, 450);
   });
   document.addEventListener("scroll", () => {
+    if (touch) return; // the buttons do not move with the text there
     hideTools();
-    // bring the buttons back when scrolling stops and text is still selected (touch screens scroll while selecting)
+    // bring the buttons back when scrolling stops and text is still selected
     clearTimeout(selTimer);
     selTimer = setTimeout(showSelButton, 350);
   }, true);
