@@ -6,14 +6,12 @@ Everything degrades gracefully if data/dictionary.db has not been built.
 """
 
 import json
-import os
 import re
 import sqlite3
 import threading
-from pathlib import Path
 
-ROOT = Path(__file__).parent
-DB = Path(os.environ.get("DICT_PATH", ROOT / "data" / "dictionary.db"))
+from .paths import DICT_PATH as DB
+
 ARTICLE = {"m": "der", "f": "die", "n": "das"}
 GENDER_OF = {"der": "m", "die": "f", "das": "n"}
 POS_NAME = {"noun": "Nomen", "verb": "Verb", "adj": "Adjektiv", "adv": "Adverb", "prep": "Präposition",

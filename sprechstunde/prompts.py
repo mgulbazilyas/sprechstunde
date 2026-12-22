@@ -5,9 +5,10 @@ above, never more. The grammar inventory per level comes from data/lessons.json 
 """
 
 import json
-from pathlib import Path
 
-LESSONS_PATH = Path(__file__).parent / "data" / "lessons.json"
+from .paths import CONTENT
+
+LESSONS_PATH = CONTENT / "lessons.json"
 LADDER = ["A1", "A2", "B1", "B2", "C1", "C2"]
 SELECTABLE_LEVELS = ["A2", "B1"]  # ask Claude to add B2/C1 prompts later
 DEFAULT_LEVEL = "A2"
@@ -186,7 +187,7 @@ the clauses and connectors, anything special about word order.
 Be accurate: double-check every article, case and verb form. Do not invent words. No dash punctuation as connectors."""
 
 
-EXERCISES_PATH = Path(__file__).parent / "data" / "exercises.json"
+EXERCISES_PATH = CONTENT / "exercises.json"
 
 
 def exercises() -> dict:

@@ -90,12 +90,14 @@ Send them the `https://…trycloudflare.com` link it prints. The app has no logi
 
 | File | What it holds |
 |---|---|
-| `prompts.py` | Tutor rules, modes, level limits, the explain-a-sentence prompt |
+| `sprechstunde/prompts.py` | Tutor rules, modes, level limits, the explain-a-sentence prompt |
 | `data/lessons.json` | Lessons and the per-level grammar inventory (sources listed inside) |
 | `data/exercises.json` | Exercise types and ranked topics; add `"reasoning_effort": "low"` to make one think first |
 | `static/live.js` | Live transcription (voice detection, phrase cutting) |
 
-To support B2/C1, add lessons for those levels and extend `SELECTABLE_LEVELS` in `prompts.py`.
+To support B2/C1, add lessons for those levels and extend `SELECTABLE_LEVELS` in `sprechstunde/prompts.py`.
+
+The server code is in `sprechstunde/` (`server.py` only starts it). Test it without any models: `.venv/bin/python -m unittest discover -s tests`
 
 ## Credits
 
